@@ -1,0 +1,35 @@
+import os,zipfile as Z,io,pathlib,hashlib,struct,collections,json,re,zlib
+P=pathlib.Path;sha=lambda b:hashlib.sha256(b).hexdigest();z=Z.ZipFile('v17.apk');orig=Z.ZipFile(os.environ['APK']);print(len(z.infolist()),'items',flush=True);assert len(z.filelist)==len(set(z.namelist()));assert set(orig.namelist())-set(z.namelist())==set();assert not set(z.namelist())-set(orig.namelist());changed={n for n in z.namelist() if z.getinfo(n).CRC!=orig.getinfo(n).CRC};assert changed=={'assets/modbridge/runtime.zip','classes2.dex'};print('Updated',changed,flush=True)
+for i in z.filelist:
+ if i.compress_type==0 and (i.filename.endswith('.so') or i.filename in ('resources.arsc','assets/modbridge/runtime.zip')):
+  z.fp.seek(i.header_offset+26);a,b=struct.unpack('<HH',z.fp.read(4));assert (i.header_offset+30+a+b)%(16384 if i.filename.endswith('.so') else 4)==0
+r=Z.ZipFile(io.BytesIO(z.read('assets/modbridge/runtime.zip')));src=Z.ZipFile('runtime.zip');assert r.namelist()==src.namelist();assert {n for n in r.namelist() if r.read(n)!=src.read(n)}=={'BridgeRuntime.dll','UnityEngine.Il2CppAssetBundleManager.dll','Il2CppInterop.Runtime.dll','MobileMusiRuntime.dll'}
+assert r.testzip() is None
+manifest=json.loads(r.read('interop/interop-manifest.json'));assert len(manifest['assemblies'])==117
+for v in manifest['assemblies']+manifest['inputs']:
+ n=v['name'];b=z.read('lib/arm64-v8a/'+n) if n.endswith('.so') else z.read('assets/bin/Data/Managed/Metadata/'+n) if n.endswith('.dat') else r.read('interop/'+n);assert len(b)==v['size'] and sha(b)==v['sha256']
+info=json.load(open('build.json'));dex=z.read('classes2.dex');assert dex==P('patched/classes2.dex').read_bytes();assert hashlib.sha1(dex[32:]).digest()==dex[12:32] and zlib.adler32(dex[12:])==int.from_bytes(dex[8:12],'little');assert info['runtime']==sha(z.read('assets/modbridge/runtime.zip'));assert info['runtime'].encode() in dex and info['metadata']['sha256'].encode() in dex;assert b'3b98fd7b4b18ba9ef4fc6756803cdf6cc299c279f00e97b7136d4c1054fd5411' not in dex
+root=P('reread/com/guigugame/modbridge');files={p.name:p.read_text() for p in root.glob('*.smali')};alltext=chr(10).join(files.values());called=set(re.findall(r'invoke-static .*?, Lcom/guigugame/modbridge/V11Trace;->([a-zA-Z]+[(][^)]*[)][ZV])',alltext));assert len(called)>13;assert all((' '+k+chr(10)) in files['V11Trace.smali'] for k in called);assert 'v11-game.log' in files['DiagnosticFiles.smali'];assert hex(info['metadata']['size']) in files['CleanMetadataCache.smali'];assert '9be37624' in files['CleanMetadataCache.smali'].split('static stale(')[1];print('PASS 117 assemblies, 2 inputs, payload/DEX, trace methods, alignment',flush=True)
+assert r.read('BridgeRuntime.dll')==P('patched/BridgeRuntime.dll').read_bytes()
+assert 'f44147751d4ab1fb3e3930a148dbabfec4a82990f85c752b854109db6bb0e3d0' in P('signature.txt').read_text()
+assert '64edff96e60a5f6d6c2f81324dae5ce0a4d5fbdc2d0e82cf90eda1c54afc2825' not in alltext
+for n in ['BuildInfo','BundlePreparer','Payload','RuntimeInstaller','V11Trace']: assert info['runtime'] in files[n+'.smali']
+assert '[W12] threads' in alltext and 'InkPanel;->render' in alltext
+for n in ['BridgeRuntime.dll','Il2CppInterop.Runtime.dll','MobileMusiRuntime.dll','UnityEngine.Il2CppAssetBundleManager.dll']:
+ b=r.read(n);assert b==(P('patched')/n).read_bytes() and info['files'][n]==[len(b),sha(b)] and sha(b).encode() in dex
+exit=files['WardrobeExitLog.smali'];assert '->readErrors(' in exit and '"*:E"' in exit and '"main,crash"' in exit and exit.count('"--pid="')==2 and '"*:W"' in exit
+print('PASS patched runtime identities, PID-scoped error collection, Ink panel',flush=True)
+for n,target in [('RuntimeInstaller','RuntimeModule;->game('),('BundlePreparer','RuntimeModule;->preparation('),('CleanApplication','RuntimeModule;->ready('),('ModManagerActivity','ModuleUi;->handle(')]:assert files[n+'.smali'].count(target)==1
+assert 'ModuleUi;->show(' in alltext and 'SHA256withRSA' in alltext
+assert json.load(open('base.json'))['runtime'] not in alltext
+assert 'Verified using v3 scheme (APK Signature Scheme v3): true' in P('signature.txt').read_text()
+assert 'Verified using v2 scheme (APK Signature Scheme v2): true' in P('signature.txt').read_text()
+assert 'assets/assetpack/game_portraitdynamic_woman_body_101.ab' in z.namelist()
+module=P('TOI_v17.toirt').read_bytes();n=int.from_bytes(module[:4],'big');assert module[4+n+384:]==z.read('assets/modbridge/runtime.zip')
+import subprocess,tempfile
+with tempfile.NamedTemporaryFile() as tmp:
+ tmp.write(module[4+n:4+n+384]);tmp.flush();subprocess.run(['openssl','dgst','-sha256','-verify','module.pub','-signature',tmp.name],input=module[4:n+4],check=True)
+assert subprocess.check_output(['openssl','pkey','-pubin','-in','module.pub','-outform','DER']).hex().encode() in dex
+print('PASS module signature, pinned public key, identical fallback, game and manager call sites',flush=True)
+assert z.testzip() is None;print('PASS all APK CRCs',flush=True)
+with open('v17.apk','rb') as f:print(hashlib.file_digest(f,'sha256').hexdigest(),flush=True)

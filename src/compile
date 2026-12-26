@@ -1,0 +1,2 @@
+d=dotnet/shared/Microsoft.NETCore.App/8.0.6
+mcs -nostdlib -r:$d/netstandard.dll,$d/mscorlib.dll,$d/System.Private.CoreLib.dll,$d/System.Runtime.dll,current/Il2CppInterop.Runtime.dll,interop/UnityEngine.CoreModule.dll,interop/Assembly-CSharp.dll,interop/Il2Cppmscorlib.dll,current/MobileMusiRuntime.dll,Il2CppInterop.Common.dll,current/MFrameworkAndroidRewrite.dll -target:library "$@"

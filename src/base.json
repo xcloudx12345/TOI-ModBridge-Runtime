@@ -1,0 +1,78 @@
+{
+  "runtime": "302f41f7bf9da8143e99fcdafd0aa3ef7b97dee5733f7d4b091cffe9e879350d",
+  "metadata": {
+    "name": "global-metadata.dat",
+    "size": 44358088,
+    "sha256": "f7c9e6fad9d47918eeadfebed6c1aa57ad92067843b945eccc4e7ff8711e9666"
+  },
+  "files": {
+    "dotnet/host/fxr/8.0.6/libhostfxr.so": [
+      883816,
+      "e90fd9a4486cb3a245236879e2c2f3ad5404961b489e68f166106f5408033f66"
+    ],
+    "dotnet/shared/Microsoft.NETCore.App/8.0.6/libcoreclr.so": [
+      6385704,
+      "df2db163f1423dbfa9889c6f34839a96f9c7bb80aa38b0f98bad852176ae3269"
+    ],
+    "dotnet/shared/Microsoft.NETCore.App/8.0.6/libhostpolicy.so": [
+      899728,
+      "29c9521617ba0f769149e4b690f2c6992d4f2edd598d2de97b33f5cbbd93604c"
+    ],
+    "dotnet/shared/Microsoft.NETCore.App/8.0.6/System.Private.CoreLib.dll": [
+      4357632,
+      "705a26b417f733bff32b4cd24db5514586a1bf039d1b8da8437df42497a5d17c"
+    ],
+    "AssetsTools.NET.dll": [
+      195584,
+      "da7907149493e59d108a2d33bacd3b4031c91bb1ca2edf59ebad7f284c906716"
+    ],
+    "BundlePreparation.dll": [
+      45568,
+      "f781c08a179a039025459146202712eebaebd48413bd0815a5024456b999a101"
+    ],
+    "BundlePreparation.runtimeconfig.json": [
+      197,
+      "1571e21ce46348b1a2149bd9969e2787fcaa4cc8f1e68089091cc1e3bd55b8fe"
+    ],
+    "BridgeRuntime.dll": [
+      254464,
+      "4526c4ed486e4ac658723ce09ab53d879a9f5dd6aca73985e4761cdd6f0842f0"
+    ],
+    "BridgeRuntime.runtimeconfig.json": [
+      197,
+      "1571e21ce46348b1a2149bd9969e2787fcaa4cc8f1e68089091cc1e3bd55b8fe"
+    ],
+    "Il2CppInterop.Runtime.dll": [
+      237056,
+      "7861cadc6355e161ef3b7669f5ee41b08f2a54d0733e8ad65931ab187c3db339"
+    ],
+    "interop/Assembly-CSharp.dll": [
+      34555904,
+      "c44dd69c188c5c894c55d1b71698d665f2f8b5861d272c1033758541bd9b13e9"
+    ],
+    "interop/UnityEngine.CoreModule.dll": [
+      2242560,
+      "9dcded66801bcebeb84bcb82e79567c1735555e492320d54c9f6b8ed6710e4db"
+    ],
+    "interop/interop-manifest.json": [
+      20929,
+      "41f4cb64b963b15d9a3a5b54284f07183a750eddcb7ed39ce6d4b051a4a81b69"
+    ],
+    "PortableMods.dll": [
+      178176,
+      "80eb6ee138b5d96524f20546f21d41f7b5c097c2446403733831bfa5a7678aac"
+    ],
+    "DetailedDiagnostics.dll": [
+      16896,
+      "92bdfb1473bcb8e8b94b3c495c280b398ddb602d60dd1822c467e26ca0614558"
+    ],
+    "MFrameworkAndroidRewrite.dll": [
+      174080,
+      "e9f796f6b5164b53ebc618086f864aa90a6a17310717907670f3cc1ad539672f"
+    ],
+    "MobileMusiRuntime.dll": [
+      229888,
+      "df50f1096e0cb822eb4bb557b7e6c4df53fd228d458bb28f771304ebcd84cdce"
+    ]
+  }
+}

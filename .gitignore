@@ -11,3 +11,11 @@ pass
 *.exe
 *.log
 __pycache__/
+*.toirt
+*.dex
+*.jks
+*.keystore
+*.der
+*.pfx
+.env*
+/out/
