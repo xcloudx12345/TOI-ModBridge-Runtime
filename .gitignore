@@ -1,0 +1,13 @@
+*.p12
+*.pem
+*.pass
+pass
+*.key
+*.apk
+*.dll
+*.so
+*.zip
+*.class
+*.exe
+*.log
+__pycache__/
