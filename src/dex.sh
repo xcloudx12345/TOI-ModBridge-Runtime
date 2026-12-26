@@ -1,5 +1,7 @@
 set -eo pipefail
 bash java.sh
+javac -cp jclasses:"$ANDROID_JAR" -d testclasses tests/InkHeaderTest.java
+java -ea -cp testclasses:jclasses com.guigugame.modbridge.InkHeaderTest
 bash tests.sh >tests.log
 javac -cp jclasses -d testclasses tests/ThreadTest.java
 java -ea -cp testclasses:jclasses com.guigugame.modbridge.ThreadTest

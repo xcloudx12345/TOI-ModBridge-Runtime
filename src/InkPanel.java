@@ -56,48 +56,63 @@ public final class InkPanel {
         b.setCompoundDrawableTintList(colors(fg,fg));
     }
     void line(View v,int top){LayoutParams p=new LayoutParams(FULL,AUTO);p.topMargin=dp(top);v.setLayoutParams(p);}
-    // Keep the sun round on tablets and leave room for enlarged system fonts.
+    // Both paintings use the same 1600 x 416 artboard (history/art.py).
+    // Fit to the bottom right, even when large fonts stretch the header.
+    static final class SkyLayout {
+        final int w,h,cx,cy;
+        SkyLayout(int width,int height){
+            w=Math.min(width,Math.round(height*1600f/416));h=Math.round(w*416f/1600);
+            cx=width-w+Math.round(w*1230f/1600);cy=height-h+Math.round(h*96f/416);
+        }
+        int buttonLeft(int size){return Math.max(0,cx-size/2);}
+        int buttonTop(int size){return Math.max(0,cy-size/2);}
+    }
     static final class Landscape extends Drawable {
-        final Bitmap art; final Paint p=new Paint(Paint.FILTER_BITMAP_FLAG); final int sky;
-        Landscape(Bitmap art,int sky){this.art=art;this.sky=sky;}
+        final Bitmap art; final Paint p=new Paint(Paint.FILTER_BITMAP_FLAG|Paint.ANTI_ALIAS_FLAG);
+        final int sky,disc;
+        Landscape(Bitmap art,int sky,int disc){this.art=art;this.sky=sky;this.disc=disc;}
         public void draw(Canvas c){
             Rect b=getBounds();p.setColor(sky);c.drawRect(b,p);
-            int w=Math.min(b.width(),Math.round(b.height()*3.846f));int h=Math.round(w*.26f);
-            c.drawBitmap(art,null,new Rect(b.right-w,b.bottom-h,b.right,b.bottom),p);
+            SkyLayout scene=new SkyLayout(b.width(),b.height());
+            if(art!=null){
+                c.drawBitmap(art,null,new Rect(b.right-scene.w,b.bottom-scene.h,b.right,b.bottom),p);
+            }else{
+                p.setColor(disc);c.drawCircle(b.left+scene.cx,b.top+scene.cy,scene.w*59f/1600,p);
+            }
         }
         public void setAlpha(int i){p.setAlpha(i);}
         public void setColorFilter(ColorFilter f){p.setColorFilter(f);}
         public int getOpacity(){return PixelFormat.OPAQUE;}
     }
-    Drawable themeIcon(){
-        int s=dp(21);Bitmap im=Bitmap.createBitmap(s,s,Bitmap.Config.ARGB_8888);
-        Canvas c=new Canvas(im);c.scale(s/24f,s/24f);Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);p.setColor(night?accent:jade);
-        if(night){c.drawCircle(12,12,5,p);p.setStrokeCap(Paint.Cap.ROUND);p.setStrokeWidth(1.8f);
-            for(int i=0;i<8;i++){c.drawLine(12,2,12,4,p);c.rotate(45,12,12);}
-        }else{c.drawCircle(12,12,9,p);p.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.CLEAR));c.drawCircle(16,8,8.3f,p);}
-        BitmapDrawable icon=new BitmapDrawable(a.getResources(),im);icon.setBounds(0,0,s,s);return icon;
-    }
     void header(LinearLayout body,LinearLayout head,TextView title,TextView count){
         Button dark=(Button)head.getChildAt(1),light=(Button)head.getChildAt(2);
-        Button mode=night?light:dark;(night?dark:light).setVisibility(View.GONE);
-        mode.setContentDescription(night?"Chuyển sang giao diện sáng":"Chuyển sang giao diện tối");
-        mode.setText("");mode.setStateListAnimator(null);mode.setBackgroundTintList(null);
-        mode.setMinWidth(0);mode.setMinHeight(0);
-        mode.setBackground(new RippleDrawable(ColorStateList.valueOf(0x4559b39e),new InsetDrawable(tile(night?0xeb193236:0xedfffdf7,border,20),dp(6)),null));
-        mode.setPadding(dp(13.5f),0,0,0);mode.setCompoundDrawables(themeIcon(),null,null,null);mode.setCompoundDrawablePadding(0);
-        LayoutParams m=new LayoutParams(dp(48),dp(48));m.gravity=Gravity.TOP;mode.setLayoutParams(m);
-        head.setBaselineAligned(false);head.setGravity(Gravity.CENTER_VERTICAL);head.setBackgroundColor(sky);
+        // Keep the original XML click handler and its persisted theme preference.
+        final Button mode=night?light:dark;head.removeView(night?dark:light);
+        mode.setContentDescription(night?"Mặt trăng, chuyển sang giao diện sáng":"Mặt trời, chuyển sang giao diện tối");
+        mode.setText("");mode.setStateListAnimator(null);mode.setElevation(0);mode.setBackgroundTintList(null);
+        mode.setMinWidth(0);mode.setMinHeight(0);mode.setPadding(0,0,0,0);
+        mode.setBackground(new RippleDrawable(ColorStateList.valueOf(night?0x40fadb96:0x30ce563b),null,tile(-1,0,24)));
+        mode.setLayoutParams(new LayoutParams(dp(48),dp(48)));
+        head.setBaselineAligned(false);head.setGravity(Gravity.CENTER_VERTICAL);
+        Bitmap art=null;
         try(InputStream in=a.getAssets().open(night?"modbridge/ui/night.png":"modbridge/ui/dawn.png")){
-            Bitmap art=BitmapFactory.decodeStream(in);if(art!=null)head.setBackground(new Landscape(art,sky));
+            art=BitmapFactory.decodeStream(in);
         }catch(IOException e){Log.w("InkPanel","Landscape",e);}
-        head.setPadding(pad,dp(6),dp(7),dp(6));head.setMinimumHeight(dp(Math.min(116,Math.max(90,Math.round(width*.26f)))));
+        head.setBackground(new Landscape(art,sky,night?0xfffadb96:0xffce563b));
+        head.addOnLayoutChangeListener(new View.OnLayoutChangeListener(){
+            public void onLayoutChange(View v,int l,int t,int r,int b,int ol,int ot,int or,int ob){
+                SkyLayout scene=new SkyLayout(r-l,b-t);
+                mode.setX(scene.buttonLeft(mode.getWidth()));mode.setY(scene.buttonTop(mode.getHeight()));
+            }
+        });
+        head.setPadding(pad,dp(6),0,dp(6));head.setMinimumHeight(dp(Math.min(116,Math.max(90,Math.round(width*.26f)))));
         LayoutParams h=new LayoutParams(FULL,AUTO);h.setMargins(-pad,0,-pad,0);head.setLayoutParams(h);
         LinearLayout words=new LinearLayout(a);words.setOrientation(LinearLayout.VERTICAL);
         title.setText("Quỷ Cốc Bát Hoang");label(title,width<355?18:width<392?20:22,text,serif);
         label(count,13,muted,Typeface.DEFAULT);count.setPadding(0,dp(4),0,0);
         body.getChildAt(1).setVisibility(View.GONE);body.removeView(count);head.removeView(title);
         words.addView(title,new LayoutParams(FULL,AUTO));words.addView(count,new LayoutParams(FULL,AUTO));
-        words.setPadding(0,dp(7),dp(Math.max(4,Math.min(65,Math.round(width*.32f)-55))),dp(7));
+        words.setPadding(0,dp(7),dp(Math.round(Math.min(width,446)*.23125f)-16),dp(7));
         head.addView(words,0,new LayoutParams(0,AUTO,1f));
     }
     void setup(final LinearLayout body,ScrollView scroll){
