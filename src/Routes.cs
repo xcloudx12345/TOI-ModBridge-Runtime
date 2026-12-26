@@ -87,37 +87,21 @@ public static class PortraitBody549 {
         }
     }
 }
-[UnmanagedFunctionPointer(CallingConvention.Cdecl)]
-internal delegate void Init549(IntPtr opaque, IntPtr metadata);
+// M Framework also registers FrameworkNpcCreationBoundaryPatch on InitNpc.
+// Share the Harmony chain and avoid retaining the optimized native receiver.
 public static class Npc549 {
-    private static readonly Init549 callback = Intercept;
-    private static IDetour installed;
-    private static Init549 original;
     private static IntPtr creating;
     private static bool deferred;
     private static void Log(string s){try {MFrameworkAndroidRewrite.Log(s);} catch(Exception){}}
-    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.Synchronized)]
-    public static void Install(MethodInfo method){
-        if(installed!=null)return;
-        if(IntPtr.Size!=8 || method==null || method.DeclaringType!=typeof(WorldSpecialModNpcAddWorld) || !object.Equals(method.Name,"InitNpc") || method.IsStatic || method.ReturnType!=typeof(void) || method.GetParameters().Length!=0)throw new InvalidOperationException("InitNpc signature");
-        var field=Il2CppInteropUtils.GetIl2CppMethodInfoPointerFieldForGeneratedMethod(method);
-        var info=(IntPtr)field.GetValue(null);
-        var target=info==IntPtr.Zero?IntPtr.Zero:Marshal.ReadIntPtr(info);
-        if(target==IntPtr.Zero)throw new InvalidOperationException("InitNpc metadata");
-        var detour=Il2CppInteropRuntime.Instance.DetourProvider.Create<Init549>(target,callback);
-        try {detour.Apply();original=detour.GenerateTrampoline<Init549>();
-            if(original==null)throw new InvalidOperationException("InitNpc trampoline");
-            installed=detour;Log("[W17] npc.ready");
-        }catch{detour.Dispose();throw;}
-    }
     public static void Begin(WorldMgr world){creating=world.Pointer;deferred=false;Log("[W17] npc.begin");}
     public static void Cancel(WorldMgr world){if(world.Pointer==creating){creating=IntPtr.Zero;deferred=false;Log("[W17] npc.cancel");}}
-    private static void Intercept(IntPtr opaque, IntPtr metadata){
+    public static bool WaitForBaseNpcs(){
         try {
-            if(creating!=IntPtr.Zero){var world=g.world;
-                if(world!=null && world.Pointer==creating){deferred=true;Log("[W17] npc.defer");return;}}
-        } catch(Exception e){Log("[W17] npc.check.error");Log(e.GetType().Name);}
-        try {original(opaque,metadata);} catch(Exception e){Log("[W17] npc.original.error");Log(e.GetType().Name);}
+            if(creating==IntPtr.Zero)return true;
+            var world=g.world;
+            if(world==null || world.Pointer!=creating)return true;
+            deferred=true;Log("[W17] npc.defer");return false;
+        } catch(Exception e){Log("[W17] npc.check.error");Log(e.GetType().Name);return true;}
     }
     public static void Finish(){
         var id=creating;var run=deferred;

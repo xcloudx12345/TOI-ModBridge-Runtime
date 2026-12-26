@@ -50,9 +50,13 @@ if(member.DeclaringType is TypeDefinition && member.DeclaringType.Module==a)cont
  Set(At(f,0x1a6),OpCodes.Call,b.ImportReference(Method(m.GetType("PortraitBody549"),"RegisterFatury")));
  var nt=b.GetType("GGBH.ModBridge.NpcCreationScheduling");var npc=m.GetType("Npc549");var n=Method(nt,"Install");
  if(At(n,0xf3).Operand as string!="WaitForBaseNpcs")throw new Exception();
- Set(At(n,0xd2),OpCodes.Nop);Clear(n,0xe9,0x107);Set(At(n,0xe9),OpCodes.Call,b.ImportReference(Method(npc,"Install")));
+ // Keep the v16 Harmony registration so M Framework can add its prefix and finalizer.
+ // Only the current world is needed. Do not request an __instance argument.
+ var wait=Method(nt,"WaitForBaseNpcs");wait.Parameters.Clear();
+ Forward(wait,Method(npc,"WaitForBaseNpcs"));
+ At(n,0x129).Operand="[W18] npc.shared InitNpc via Harmony";
  Forward(Method(nt,"BeginCreation"),Method(npc,"Begin"));Forward(Method(nt,"CancelCreation"),Method(npc,"Cancel"));Forward(Method(nt,"BeforeFirstWorldRun"),Method(npc,"Finish"));
- nt.Methods.Remove(Method(nt,"WaitForBaseNpcs"));foreach(var field in nt.Fields.Where(x=>x.Name=="pending"||x.Name=="creatingWorld").ToList())nt.Fields.Remove(field);
+ foreach(var field in nt.Fields.Where(x=>x.Name=="pending"||x.Name=="creatingWorld").ToList())nt.Fields.Remove(field);
  var mu=m.GetType("MobileMusiRuntime");var v=m.GetType("MobileUnityV4");
  foreach(var pair in new[]{"GraphicsFormat get_graphicsFormat","MipmapCount get_mipmapCount","RawSize GetRawImageDataSize","Format get_format","UseMipMap get_useMipMap","FlipX get_flipX","FlipY get_flipY","Legacy set_legacy","PlayAutomatically set_playAutomatically","AddClip AddClip"}){
  var h=pair.Split(' ');var src=Method(h[0]=="GraphicsFormat"||h[0]=="MipmapCount"?mu:v,h[0]);var arg=src.Parameters[0].ParameterType;

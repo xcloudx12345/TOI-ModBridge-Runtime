@@ -4,7 +4,7 @@ namespace Il2CppInterop.Runtime.Runtime{public static class Il2CppObjectPool{pub
 namespace Il2CppInterop.Common{public static class Il2CppInteropUtils{public static IntPtr info;public static FieldInfo GetIl2CppMethodInfoPointerFieldForGeneratedMethod(MethodBase method){return typeof(Il2CppInteropUtils).GetField("info");}}}
 namespace Il2CppInterop.Runtime.Startup{public class Il2CppInteropRuntime{public static Il2CppInteropRuntime Instance{get;private set;}=new Il2CppInteropRuntime();public Injection.IDetourProvider DetourProvider{get;private set;}=new Injection.Provider();}}
 namespace Il2CppInterop.Runtime.Injection{public interface IDetourProvider{IDetour Create<T>(IntPtr ptr,T cb);}public interface IDetour:IDisposable{void Apply();T GenerateTrampoline<T>();}
- public class Provider:IDetourProvider,IDetour{public static Delegate callback;public static int installs;public IDetour Create<T>(IntPtr p,T cb){installs++;callback=(Delegate)(object)cb;return this;} public void Apply(){} public void Dispose(){} public T GenerateTrampoline<T>(){return (T)(object)Delegate.CreateDelegate(typeof(T),typeof(Scenario).GetMethod(typeof(T).Name=="Init549"?"NpcGame":"Game"));}}}
+ public class Provider:IDetourProvider,IDetour{public static Delegate callback;public static int installs;public IDetour Create<T>(IntPtr p,T cb){installs++;callback=(Delegate)(object)cb;return this;} public void Apply(){} public void Dispose(){} public T GenerateTrampoline<T>(){return (T)(object)Delegate.CreateDelegate(typeof(T),typeof(Scenario).GetMethod("Game"));}}}
 public static class MFrameworkAndroidRewrite{public static List<string> log=new List<string>();public static void Log(string s){log.Add(s);}}
 public static class MobilePortraitLoading{public static bool DynamicExistsPrefix(Il2Cpp.PortraitModelData data,ref bool exists){if(Scenario.route==3)throw new Exception();exists=Scenario.route==2;return Scenario.route==0;}}
 namespace Il2Cpp {
@@ -16,15 +16,11 @@ namespace Il2Cpp {
 public class Scenario{
  public static Type type,npc;
  static int countNpc,rule;
- public static void NpcGame(IntPtr p,IntPtr info){countNpc++;}
- public static void NpcCall(){Il2CppInterop.Runtime.Injection.Provider.callback.DynamicInvoke((IntPtr)66,(IntPtr)77);}
+ public static void NpcCall(){if((bool)npc.GetMethod("WaitForBaseNpcs").Invoke(null,null))countNpc++;}
  static bool Select(Il2Cpp.PortraitModelData data,ref bool exists){if(rule==3)throw new Exception();exists=rule==2;return rule==0;}
  static void Npcs(){
   var world=new Il2Cpp.WorldMgr{Pointer=(IntPtr)44,specialModule=new Il2Cpp.WorldSpecialModuleMgr{modNpcAddWorld=new Il2Cpp.WorldSpecialModNpcAddWorld()}};
   var other=new Il2Cpp.WorldMgr{Pointer=(IntPtr)99};Il2Cpp.g.world=world;
-  var install=npc.GetMethod("Install");var init=typeof(Il2Cpp.WorldSpecialModNpcAddWorld).GetMethod("InitNpc");
-  for(int i=0;i<2;i++)install.Invoke(null,new object[]{init});
-  if(Il2CppInterop.Runtime.Injection.Provider.installs!=2)throw new Exception();
   Action begin=()=>npc.GetMethod("Begin").Invoke(null,new object[]{world});
   Action finish=()=>npc.GetMethod("Finish").Invoke(null,null);
   Action<int> expect=x=>{if(countNpc!=x)throw new Exception("npc count");};
@@ -32,7 +28,8 @@ public class Scenario{
   begin();NpcCall();npc.GetMethod("Cancel").Invoke(null,new object[]{world});finish();expect(2);
   begin();NpcCall();Il2Cpp.g.world=other;finish();expect(2);Il2Cpp.g.world=world;
   begin();NpcCall();world.specialModule=null;finish();expect(2);NpcCall();expect(3);
-  Console.WriteLine("PASS NPC direct, defer once, cancel, stale world, missing module, re-entry");
+  begin();Il2Cpp.g.world=other;NpcCall();Il2Cpp.g.world=null;NpcCall();finish();expect(5);
+  Console.WriteLine("PASS NPC shared prefix, defer once, cancel, stale world, missing module, re-entry");
  }
 
  public static int route,calls;static byte answer;static IntPtr receiver,data;

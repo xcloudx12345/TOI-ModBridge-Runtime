@@ -42,7 +42,7 @@ def timeline(path):
    status=exits[0] if len(exits)==1 else {}
    out.append('PID %d | %s | %s'%(pid,status.get('signalName') or status.get('reasonName','Chưa rõ'),{True:'Có trace hệ thống',False:'Thiếu trace hệ thống'}.get(status.get('traceAvailable'),'Chưa rõ trace')))
    if last:out.append('  Sự kiện cuối '+str(last.get('timeUtc'))+' '+str(last.get('message','')).split('] ')[-1][:105])
-   markers=[str(e.get('timeUtc',''))[11:23]+' '+str(e['message'])[6:90] for e in events if str(e.get('message','')).startswith(('[W13] ','[W14] ','[W15] ','[W16] ','[W17] '))]
+   markers=[str(e.get('timeUtc',''))[11:23]+' '+str(e['message'])[6:90] for e in events if str(e.get('message','')).startswith(('[W13] ','[W14] ','[W15] ','[W16] ','[W17] ','[W18] '))]
    if markers:out.append('  Mốc tương tác và dựng hình gần nhất (UTC)');out.extend('    '+m for m in markers[-16:])
    if last and type(status.get('timestampUnixMs')) is int:
     try:
@@ -97,6 +97,16 @@ def analyze(path):
     if stages:notes.append(n+' | Mốc cuối '+stages[-1])
    if n=='managed.log' and '[V11] interop.' in data:notes.append('managed.log | '+('Đã trở về từ InitializeInterop' if data.rfind('[V11] interop.return')>data.rfind('[V11] interop.begin') else 'Đã bắt đầu interop, chưa thấy mốc trở về'))
    if n=='managed.log':
+    # InitModMain can return normally after M Framework has stopped its own runtime.
+    for pos,line in enumerate(lines):
+     if '[VideoPortraits][Runtime]' not in line or 'M framework ' not in line:continue
+     pid=re.search(r'\[pid=(\d+)\]',line)
+     if not pid:continue
+     prefix='M Framework | pid='+pid[1]+' | '
+     if '初始化失败' in line:
+      detail=re.search(r'Dobby hook failed: -?\d+',lines[pos+1] if pos+1<len(lines) and lines[pos+1].lstrip().startswith('--->') else '')
+      notes.append(prefix+'Khởi tạo thất bại'+(' · '+detail[0] if detail else '')+f' · managed.log dòng {pos+1}')
+     elif '初始化完成' in line:notes.append(prefix+'Khởi tạo thành công')
     for line in reversed(lines):
      marker=re.search(r'\[pid=(\d+)\].*?\[W11\] (begin|end) ([.a-zA-Z0-9_]+)',line)
      if marker:
@@ -132,7 +142,7 @@ def analyze(path):
     for key in matches:
      hits[key]+=1;ctx=' '.join(re.findall(r'(?:pid|stage|mod|rc|code)=[a-zA-Z0-9_.-]+',s)[:5]);examples[key]=f'{n} dòng {line_no} {ctx}'
  if not any('v11-game.log' in s for s in notes):notes.append('Thiếu mốc khởi động v11 của game. Kiểm tra đúng ZIP và thời điểm xuất.')
- out=['TOI v17 • Chẩn đoán tại máy','Đây là dấu hiệu theo dòng. Log hệ thống có thể chứa phiên cũ. Đối chiếu PID và thời gian.']+notes
+ out=['TOI v18 • Chẩn đoán tại máy','Đây là dấu hiệu theo dòng. Log hệ thống có thể chứa phiên cũ. Đối chiếu PID và thời gian.']+notes
  for key,count in hits.most_common():out.append(f'{key} ({count}) | {examples[key]} | '+rules.get(key,('','Xem stack và các dòng ngay trước sự kiện.'))[1])
  if not hits:out.append('Chưa nhận diện lỗi theo mẫu. Điều này chưa xác nhận game chạy ổn định.')
  return timeline(path)+chr(10)+chr(10).join(out)
