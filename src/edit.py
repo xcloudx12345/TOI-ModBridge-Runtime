@@ -26,3 +26,8 @@ before('ModManagerActivity','    iget-object v0, p0, Lcom/guigugame/modbridge/Mo
     if-eqz v0, :other17
     return-void
     :other17''')
+# Bind each card before the status label. v11-v13 are scratch here.
+before('ModManagerActivity','    iget-boolean v11, v8, Lcom/guigugame/modbridge/ModRepository$Entry;->hasCode:Z', '''    iget-object v12, v8, Lcom/guigugame/modbridge/ModRepository$Entry;->id:Ljava/lang/String;
+    iget-object v13, v8, Lcom/guigugame/modbridge/ModRepository$Entry;->title:Ljava/lang/String;
+    iget-object v11, v8, Lcom/guigugame/modbridge/ModRepository$Entry;->directory:Ljava/io/File;
+    invoke-static {v15, v12, v13, v11}, Lcom/guigugame/modbridge/OrderUi;->attach(Landroid/view/View;Ljava/lang/String;Ljava/lang/String;Ljava/io/File;)V''')

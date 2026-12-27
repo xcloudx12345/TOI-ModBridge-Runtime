@@ -10,6 +10,8 @@ class FlushTest{static int Main(string[] args){
  for(int i=0;i<60;i++){log("[W13] zoom.popup");log("[W14] layers.visit");}log("[W14] mesh.begin");log("[W14] mesh.end");
  for(int i=0;i<2;i++)log("[W16] body.enter");
  if(File.ReadAllLines(path).Count(x=>x.Contains("[W16] body.enter"))!=2)throw new Exception("W16 aggregation");
- var rows=File.ReadAllLines(Path.Combine(dir,"events.jsonl"));if(rows.Count(x=>x.Contains("zoom.popup"))!=1||rows.Count(x=>x.Contains("layers.visit"))!=1||rows.Count(x=>x.Contains("[W14] mesh."))!=2||rows.Count(x=>x.Contains("zoom.frame"))!=1||rows.Count(x=>x.Contains("zoom.release"))!=1)throw new Exception("aggregation");
+ log("[W19] patch.begin 1 Example");log("[W19] patch.end 1");log("[W19] tick.begin");
+ var rows=File.ReadAllLines(Path.Combine(dir,"events.jsonl"));if(rows.Count(x=>x.Contains("[W19]"))!=3)throw new Exception("W19 flush");
+ if(rows.Count(x=>x.Contains("zoom.popup"))!=1||rows.Count(x=>x.Contains("layers.visit"))!=1||rows.Count(x=>x.Contains("[W14] mesh."))!=2||rows.Count(x=>x.Contains("zoom.frame"))!=1||rows.Count(x=>x.Contains("zoom.release"))!=1)throw new Exception("aggregation");
  Console.WriteLine("PASS immediate interaction writes to both logs, per-frame aggregation");return 0;}}
 }

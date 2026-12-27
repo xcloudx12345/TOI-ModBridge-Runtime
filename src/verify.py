@@ -1,9 +1,9 @@
 import os,zipfile as Z,io,pathlib,hashlib,struct,collections,json,re,zlib
-P=pathlib.Path;sha=lambda b:hashlib.sha256(b).hexdigest();z=Z.ZipFile('v17.apk');orig=Z.ZipFile(os.environ['APK']);print(len(z.infolist()),'items',flush=True);assert len(z.filelist)==len(set(z.namelist()));assert set(orig.namelist())-set(z.namelist())==set();assert not set(z.namelist())-set(orig.namelist());changed={n for n in z.namelist() if z.getinfo(n).CRC!=orig.getinfo(n).CRC};assert changed=={'assets/modbridge/runtime.zip','classes2.dex'};print('Updated',changed,flush=True)
+P=pathlib.Path;sha=lambda b:hashlib.sha256(b).hexdigest();z=Z.ZipFile('v21.apk');orig=Z.ZipFile(os.environ['APK']);print(len(z.infolist()),'items',flush=True);assert len(z.filelist)==len(set(z.namelist()));assert set(orig.namelist())-set(z.namelist())==set();assert set(z.namelist())-set(orig.namelist())=={'assets/modbridge/ui/river.jpg','assets/modbridge/ui/moon.jpg','assets/modbridge/ui/rod.png','assets/modbridge/ui/stroke.png'};changed={n for n in orig.namelist() if z.getinfo(n).CRC!=orig.getinfo(n).CRC};assert changed=={'assets/modbridge/runtime.zip','classes2.dex','assets/modbridge/ui/dawn.png','assets/modbridge/ui/night.png'};print('Updated',changed,flush=True)
 for i in z.filelist:
  if i.compress_type==0 and (i.filename.endswith('.so') or i.filename in ('resources.arsc','assets/modbridge/runtime.zip')):
   z.fp.seek(i.header_offset+26);a,b=struct.unpack('<HH',z.fp.read(4));assert (i.header_offset+30+a+b)%(16384 if i.filename.endswith('.so') else 4)==0
-r=Z.ZipFile(io.BytesIO(z.read('assets/modbridge/runtime.zip')));src=Z.ZipFile('runtime.zip');assert r.namelist()==src.namelist();assert {n for n in r.namelist() if r.read(n)!=src.read(n)}=={'BridgeRuntime.dll','UnityEngine.Il2CppAssetBundleManager.dll','Il2CppInterop.Runtime.dll','MobileMusiRuntime.dll'}
+r=Z.ZipFile(io.BytesIO(z.read('assets/modbridge/runtime.zip')));src=Z.ZipFile('runtime.zip');assert r.namelist()==src.namelist();assert {n for n in r.namelist() if r.read(n)!=src.read(n)}=={'PortableMods.dll','ManagedStudyCompat.dll','BridgeRuntime.dll','UnityEngine.Il2CppAssetBundleManager.dll','Il2CppInterop.Runtime.dll','MobileMusiRuntime.dll'}
 assert r.testzip() is None
 manifest=json.loads(r.read('interop/interop-manifest.json'));assert len(manifest['assemblies'])==117
 for v in manifest['assemblies']+manifest['inputs']:
@@ -15,7 +15,7 @@ assert 'f44147751d4ab1fb3e3930a148dbabfec4a82990f85c752b854109db6bb0e3d0' in P('
 assert '64edff96e60a5f6d6c2f81324dae5ce0a4d5fbdc2d0e82cf90eda1c54afc2825' not in alltext
 for n in ['BuildInfo','BundlePreparer','Payload','RuntimeInstaller','V11Trace']: assert info['runtime'] in files[n+'.smali']
 assert '[W12] threads' in alltext and 'InkPanel;->render' in alltext
-for n in ['BridgeRuntime.dll','Il2CppInterop.Runtime.dll','MobileMusiRuntime.dll','UnityEngine.Il2CppAssetBundleManager.dll']:
+for n in ['PortableMods.dll','ManagedStudyCompat.dll','BridgeRuntime.dll','Il2CppInterop.Runtime.dll','MobileMusiRuntime.dll','UnityEngine.Il2CppAssetBundleManager.dll']:
  b=r.read(n);assert b==(P('patched')/n).read_bytes() and info['files'][n]==[len(b),sha(b)] and sha(b).encode() in dex
 exit=files['WardrobeExitLog.smali'];assert '->readErrors(' in exit and '"*:E"' in exit and '"main,crash"' in exit and exit.count('"--pid="')==2 and '"*:W"' in exit
 print('PASS patched runtime identities, PID-scoped error collection, Ink panel',flush=True)
@@ -25,11 +25,25 @@ assert json.load(open('base.json'))['runtime'] not in alltext
 assert 'Verified using v3 scheme (APK Signature Scheme v3): true' in P('signature.txt').read_text()
 assert 'Verified using v2 scheme (APK Signature Scheme v2): true' in P('signature.txt').read_text()
 assert 'assets/assetpack/game_portraitdynamic_woman_body_101.ab' in z.namelist()
-module=P('TOI_v17.toirt').read_bytes();n=int.from_bytes(module[:4],'big');assert module[4+n+384:]==z.read('assets/modbridge/runtime.zip')
+module=P('TOI_v21.toirt').read_bytes();n=int.from_bytes(module[:4],'big');assert module[4+n+384:]==z.read('assets/modbridge/runtime.zip')
 import subprocess,tempfile
 with tempfile.NamedTemporaryFile() as tmp:
  tmp.write(module[4+n:4+n+384]);tmp.flush();subprocess.run(['openssl','dgst','-sha256','-verify','module.pub','-signature',tmp.name],input=module[4:n+4],check=True)
 assert subprocess.check_output(['openssl','pkey','-pubin','-in','module.pub','-outform','DER']).hex().encode() in dex
 print('PASS module signature, pinned public key, identical fallback, game and manager call sites',flush=True)
 assert z.testzip() is None;print('PASS all APK CRCs',flush=True)
-with open('v17.apk','rb') as f:print(hashlib.file_digest(f,'sha256').hexdigest(),flush=True)
+with open('v21.apk','rb') as f:print(hashlib.file_digest(f,'sha256').hexdigest(),flush=True)
+
+assert files['ModManagerActivity.smali'].count('OrderUi;->attach(')==1
+assert 'OrderUi;->header(' in files['InkPanel.smali'] and 'OrderUi;->arrange(' in files['InkPanel.smali']
+assert 'load-order-v1.txt' in files['OrderUi.smali'] and 'load-order-v1.txt'.encode('utf-16le') in r.read('ManagedStudyCompat.dll')
+print('PASS order UI card binding and managed plan reader')
+for marker in ['Landroid/widget/ListView;', '->setFastScrollEnabled(', '->setSelectionFromTop(', 'LoadPlan$Editor;->relative(', 'LoadPlan$Editor;->place(', 'LoadPlan$Editor;->undo(', 'LoadPlan$Editor;->filter(']:
+ assert marker in alltext,marker
+print('PASS Ink 21.3 long list controls and movement call sites')
+
+for name in ('dawn.png','night.png','river.jpg','moon.jpg','rod.png','stroke.png'):
+ assert z.read('assets/modbridge/ui/'+name)==P('scroll',name).read_bytes()
+ assert 'modbridge/ui/'+name in files['InkPanel.smali']
+assert 'InkPanel;->scrollPaper()' in files['OrderUi.smali'] and 'InkPanel;->scrollPaper()' in files['ModuleUi.smali']
+print('PASS 6 silk assets and main, load-order and runtime panels')

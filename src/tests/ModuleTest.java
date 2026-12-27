@@ -8,18 +8,25 @@ class ModuleTest {
         try {RuntimeModule.install(c,new ByteArrayInputStream(b));throw new AssertionError();}catch(IOException|java.security.SignatureException expected){}
     }
     public static void main(String[] args)throws Exception{
-        byte[] b=Files.readAllBytes(Paths.get("TOI_v17.toirt"));V11Trace.game(c);File dir=RuntimeModule.root(c);RuntimeModule.remove(dir);
+        int revision=args.length==0?21:Integer.parseInt(args[0]);
+        File packageFile=new File("TOI_v"+revision+".toirt");
+        RuntimeModule.Index signed;
+        try(FileInputStream input=new FileInputStream(packageFile)){signed=new RuntimeModule.Index(input);}
+        assert signed.rev==revision;
+        byte[] b=Files.readAllBytes(packageFile.toPath());V11Trace.game(c);File dir=RuntimeModule.root(c);RuntimeModule.remove(dir);
         assert !RuntimeModule.game(c);bad(new byte[5]);
-        assert RuntimeModule.install(c,new ByteArrayInputStream(b))==17;
+        assert RuntimeModule.install(c,new ByteArrayInputStream(b))==revision;
         for(int k:new int[]{30,java.nio.ByteBuffer.wrap(b).getInt()+5,b.length-50}){b[k]^=1;bad(b);b[k]^=1;}
         assert RuntimeModule.pkg(dir).isFile();assert !new File(dir,"runtime").exists();
-        File prep=RuntimeModule.preparation(c);assert prep!=null&&V11Trace.prepared(prep)&&!new File(prep,"BridgeRuntime.dll").exists();
+        File prep=RuntimeModule.preparation(c);assert prep!=null&&signed.valid(prep,true)&&!new File(prep,"BridgeRuntime.dll").exists();
+        if(revision==21)assert V11Trace.prepared(prep);
         assert RuntimeModule.game(c);RuntimeModule.ready(c);
-        File live=new File(dir,"runtime");assert V11Trace.cached(live);
+        File live=new File(dir,"runtime");assert signed.valid(live,false);
+        if(revision==21)assert V11Trace.cached(live);
         File item=new File(live,"MobileMusiRuntime.dll");byte[] raw=Files.readAllBytes(item.toPath());raw[0]^=1;Files.write(item.toPath(),raw);
-        assert RuntimeModule.game(c)&&V11Trace.cached(live);RuntimeModule.ready(c);
+        assert RuntimeModule.game(c)&&signed.valid(live,false);RuntimeModule.ready(c);
         assert RuntimeModule.game(c);assert !RuntimeModule.game(c);assert !RuntimeModule.pkg(dir).exists();
-        assert RuntimeModule.install(c,new ByteArrayInputStream(b))==17;
+        assert RuntimeModule.install(c,new ByteArrayInputStream(b))==revision;
         try(RandomAccessFile f=new RandomAccessFile(RuntimeModule.pkg(dir),"rw")){f.setLength(b.length-100);}
         assert !RuntimeModule.game(c);assert !RuntimeModule.pkg(dir).exists();
         RuntimeModule.install(c,new ByteArrayInputStream(b));RuntimeModule.reset(c);assert !RuntimeModule.game(c);

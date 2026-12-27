@@ -2,7 +2,7 @@ from pathlib import Path as P
 import json,zipfile,hashlib,copy
 sha=lambda b:hashlib.sha256(b).hexdigest()
 info=json.loads(P('base.json').read_text());assert sha(P('runtime.zip').read_bytes())==info['runtime']=='302f41f7bf9da8143e99fcdafd0aa3ef7b97dee5733f7d4b091cffe9e879350d'
-changes=['BridgeRuntime.dll','MobileMusiRuntime.dll','UnityEngine.Il2CppAssetBundleManager.dll','Il2CppInterop.Runtime.dll']
+changes=['ManagedStudyCompat.dll','PortableMods.dll','BridgeRuntime.dll','MobileMusiRuntime.dll','UnityEngine.Il2CppAssetBundleManager.dll','Il2CppInterop.Runtime.dll']
 with zipfile.ZipFile('runtime.zip') as src,zipfile.ZipFile('patched/runtime.zip','w') as dst:
  for i in src.infolist():
   b=(P('patched')/i.filename).read_bytes() if i.filename in changes else src.read(i)

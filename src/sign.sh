@@ -1,5 +1,5 @@
 set -eu
 key=$TOI_KEYS
-java -Xmx512m -jar "$BT/apksigner.jar" sign --ks "$key/test.p12" --ks-pass "file:$key/pass" --ks-key-alias toiv11 --v1-signing-enabled false --v2-signing-enabled true --v3-signing-enabled true --v4-signing-enabled false --out v17.apk unsigned.apk
-java -Xmx512m -jar "$BT/apksigner.jar" verify --verbose --print-certs v17.apk >signature.txt
+java -Xmx512m -jar "$BT/apksigner.jar" sign --ks "$key/test.p12" --ks-pass "file:$key/pass" --ks-key-alias toiv11 --v1-signing-enabled false --v2-signing-enabled true --v3-signing-enabled true --v4-signing-enabled false --out v21.apk unsigned.apk
+java -Xmx512m -jar "$BT/apksigner.jar" verify --verbose --print-certs v21.apk >signature.txt
 head -12 signature.txt

@@ -18,21 +18,20 @@ public final class InkPanel {
     final int page, paper, text, muted, jade, border, sky, red, accent, pad, width;
     final float density;
     final Typeface serif=Typeface.create("serif", Typeface.BOLD);
-    final Typeface medium=Typeface.create("sans-serif-medium", Typeface.NORMAL);
+    final Typeface medium=Typeface.create("serif", Typeface.NORMAL);
     InkPanel(Activity a, boolean night) {
         this.a=a; this.night=night;
         density=a.getResources().getDisplayMetrics().density;
         width=a.getResources().getConfiguration().screenWidthDp;
-        pad=dp(width<355?12:16);
-        page=night?0xff101f22:0xfff6f4ed;
-        sky=night?0xff14292c:0xfff6f2e7;
-        paper=night?0xff192e31:0xfffffdf7;
-        text=night?0xfff4edda:0xff193d3b;
-        muted=night?0xffb1c4c1:0xff506461;
-        jade=night?0xff9fddcb:0xff186257;
-        border=night?0xff32494a:0xffd9ded4;
-        red=night?0xffffad94:0xffa14432;
-        accent=night?0xffedc583:0xffb64a32;
+        pad=dp(width<355?29:33);
+        shaft=dp(a.getResources().getConfiguration().screenHeightDp<500?20:36);
+        page=sky=night?0xff192d34:0xfff5e9cd;
+        paper=night?0xff213a40:0xfffbefd8;
+        text=night?0xffffedc9:0xff1f302b;
+        muted=night?0xffd0c8ae:0xff62523c;
+        jade=night?0xffafdbca:0xff21594a;
+        border=night?0xff948161:0xffb99b66;
+        red=accent=night?0xffffb081:0xff9a301d;
     }
     int dp(float n){return Math.round(n*density);}
     GradientDrawable tile(int fill,int edge,int radius){
@@ -49,36 +48,122 @@ public final class InkPanel {
     }
     void button(Button b,int fg,int fill,int stroke,int radius,int size,int height){
         b.setAllCaps(false);b.setStateListAnimator(null);b.setElevation(0);b.setBackgroundTintList(null);
-        label(b,size,fg,medium);b.setTextColor(colors(fg,fg));b.setGravity(Gravity.CENTER);
+        label(b,size,fg,serif);b.setTextColor(colors(fg,fg));b.setGravity(Gravity.CENTER);
         b.setMinWidth(0);b.setMinimumWidth(0);b.setMinimumHeight(dp(height));b.setMinHeight(dp(height));
         b.setBackground(new RippleDrawable(ColorStateList.valueOf(night?0x30ffffff:0x23196257),tile(fill,stroke,radius),tile(-1,0,radius)));
         b.setPadding(dp(3),dp(6),dp(3),dp(6));b.setCompoundDrawablePadding(dp(4));
         b.setCompoundDrawableTintList(colors(fg,fg));
     }
     void line(View v,int top){LayoutParams p=new LayoutParams(FULL,AUTO);p.topMargin=dp(top);v.setLayoutParams(p);}
-    // Both paintings use the same 1600 x 416 artboard (history/art.py).
-    // Fit to the bottom right, even when large fonts stretch the header.
+    final int desk=0xff101f1f;
+    final int shaft;
+    Bitmap river,rod,stroke;
+    Bitmap read(String path,int sample){
+        try(InputStream in=a.getAssets().open(path)){
+            BitmapFactory.Options opt=new BitmapFactory.Options();opt.inSampleSize=sample;
+            return BitmapFactory.decodeStream(in,null,opt);
+        }catch(IOException ex){Log.w("InkPanel",path,ex);return null;}
+    }
+    Drawable scrollPaper(){
+        if(river==null)river=read(night?"modbridge/ui/moon.jpg":"modbridge/ui/river.jpg",width<340?2:1);
+        if(rod==null)rod=read("modbridge/ui/rod.png",1);
+        return new Silk(0);
+    }
+    Drawable leaf(boolean selected){return new Silk(selected?2:1);}
+    int wash(){return (page&0xffffff)|0xcc000000;}
+    int edge(){return (border&0xffffff)|0x99000000;}
+    final class Silk extends Drawable {
+        final Paint p=new Paint(Paint.ANTI_ALIAS_FLAG|Paint.FILTER_BITMAP_FLAG);
+        final Path diamond=new Path();final RectF rect=new RectF();final Rect src=new Rect();
+        final int part;
+        Silk(int part){this.part=part;}
+        public void setAlpha(int a){p.setAlpha(a);}
+        public void setColorFilter(ColorFilter f){p.setColorFilter(f);}
+        public int getOpacity(){return PixelFormat.TRANSLUCENT;}
+        void mark(Canvas c,float x,float y,float size,int color){
+            diamond.reset();diamond.moveTo(x-size,y);diamond.lineTo(x,y-size);diamond.lineTo(x+size,y);
+            diamond.lineTo(x,y+size);diamond.close();p.setColor(color);c.drawPath(diamond,p);
+        }
+        void rule(Canvas c,float w,float y){
+            p.setColor(border);c.drawLine(3,y,w-3,y,p);mark(c,3,y,3,border);mark(c,w-3,y,3,border);
+        }
+        void band(Canvas c,float x,float h){
+            p.setColor(0xff344b40);c.drawRect(x,0,x+9,h,p);p.setColor(0xffb5924f);
+            c.drawLine(x+1,0,x+1,h,p);c.drawLine(x+8,0,x+8,h,p);
+            for(float y=4;y<h;y+=12){mark(c,x+4.5f,y,2.4f,0xff968054);mark(c,x+4.5f,y,1.4f,0xff344b40);}
+        }
+        void roller(Canvas c,float w,float height,boolean top){
+            int n=c.save();if(!top){c.translate(0,height);c.scale(1,-1);}
+            float h=shaft/density;
+            p.setColor(desk);c.drawRect(0,0,w,h,p);
+            if(rod!=null){
+                // Preserve both end caps at every width. The paper starts 25 dp from the edge.
+                src.set(0,0,128,144);rect.set(0,0,32,h);c.drawBitmap(rod,src,rect,p);
+                src.set(128,0,1432,144);rect.set(32,0,w-32,h);c.drawBitmap(rod,src,rect,p);
+                src.set(1432,0,1560,144);rect.set(w-32,0,w,h);c.drawBitmap(rod,src,rect,p);
+            }
+            c.restoreToCount(n);
+        }
+        public void draw(Canvas c){
+            Rect b=getBounds();if(b.isEmpty())return;
+            int n=c.save();c.translate(b.left,b.top);c.scale(density,density);
+            float w=b.width()/density,h=b.height()/density;p.setStrokeWidth(.75f);
+            if(part==0){
+                p.setColor(desk);c.drawRect(0,0,w,h,p);rect.set(25,0,w-25,h);
+                p.setColor(page);c.drawRect(rect,p);
+                if(river!=null)c.drawBitmap(river,null,rect,p);
+                band(c,16,h);band(c,w-25,h);
+                roller(c,w,h,true);roller(c,w,h,false);
+            }else if(part==1 || part==2){
+                if(part==2){p.setColor((accent&0xffffff)|0x19000000);c.drawRect(0,0,w,h,p);p.setColor(accent);c.drawRect(0,0,3,h,p);}
+                p.setColor(edge());c.drawLine(4,h-.6f,w-4,h-.6f,p);
+            }else if(part==3){
+                rule(c,w,3);rule(c,w,h-3);
+                for(int i=1;i<3;i++){float x=w*i/3;p.setColor(border);c.drawLine(x,h/2-10,x,h/2+10,p);mark(c,x,h/2,3,border);}
+            }else if(part==4){rule(c,w,h-3);}
+            else if(part==5){
+                rect.set(0,0,w,h);p.setColor(0xff922916);
+                if(stroke!=null)c.drawBitmap(stroke,null,rect,p);else c.drawRect(rect,p);
+            }else if(part==6 || part==7){
+                boolean on=part==6;int ink=on?jade:muted;
+                p.setColor(ink);p.setStyle(on?Paint.Style.FILL:Paint.Style.STROKE);p.setStrokeWidth(1);
+                rect.set(w/2-16,h/2-16,w/2+16,h/2+16);c.drawRoundRect(rect,3,3,p);
+                p.setStyle(Paint.Style.STROKE);p.setColor(on?page:ink);p.setStrokeWidth(.75f);
+                rect.inset(3,3);c.drawRoundRect(rect,2,2,p);p.setStyle(Paint.Style.FILL);
+                p.setTypeface(serif);p.setTextAlign(Paint.Align.CENTER);p.setTextSize(12);
+                c.drawText(on?"Bật":"Tắt",w/2,h/2-(p.descent()+p.ascent())/2,p);
+            }
+            c.restoreToCount(n);
+        }
+    }
+    void plaque(Button b){
+        b.setBackground(new RippleDrawable(ColorStateList.valueOf(0x339b814d),leaf(false),tile(-1,0,1)));
+    }
+    void launchStyle(Button b){
+        if(stroke==null)stroke=read("modbridge/ui/stroke.png",1);
+        b.setBackground(new RippleDrawable(ColorStateList.valueOf(0x36fff4d8),new Silk(5),null));
+        b.setTypeface(serif);b.setCompoundDrawables(null,null,null,null);
+    }
+    // Position the hit target from the same art rectangle used by the painter.
     static final class SkyLayout {
         final int w,h,cx,cy;
         SkyLayout(int width,int height){
-            w=Math.min(width,Math.round(height*1600f/416));h=Math.round(w*416f/1600);
-            cx=width-w+Math.round(w*1230f/1600);cy=height-h+Math.round(h*96f/416);
+            w=Math.min(width,Math.round(height*1440f/704));h=Math.round(w*704f/1440);
+            cx=(width-w)/2+Math.round(w*1020f/1440);cy=(height-h)/2+Math.round(h*190f/704);
         }
         int buttonLeft(int size){return Math.max(0,cx-size/2);}
         int buttonTop(int size){return Math.max(0,cy-size/2);}
     }
     static final class Landscape extends Drawable {
-        final Bitmap art; final Paint p=new Paint(Paint.FILTER_BITMAP_FLAG|Paint.ANTI_ALIAS_FLAG);
-        final int sky,disc;
+        final Bitmap art;final Paint p=new Paint(Paint.FILTER_BITMAP_FLAG|Paint.ANTI_ALIAS_FLAG);
+        final Rect dest=new Rect();final int sky,disc;
         Landscape(Bitmap art,int sky,int disc){this.art=art;this.sky=sky;this.disc=disc;}
         public void draw(Canvas c){
             Rect b=getBounds();p.setColor(sky);c.drawRect(b,p);
-            SkyLayout scene=new SkyLayout(b.width(),b.height());
-            if(art!=null){
-                c.drawBitmap(art,null,new Rect(b.right-scene.w,b.bottom-scene.h,b.right,b.bottom),p);
-            }else{
-                p.setColor(disc);c.drawCircle(b.left+scene.cx,b.top+scene.cy,scene.w*59f/1600,p);
-            }
+            SkyLayout s=new SkyLayout(b.width(),b.height());int x=b.left+(b.width()-s.w)/2,y=b.top+(b.height()-s.h)/2;
+            dest.set(x,y,x+s.w,y+s.h);
+            if(art!=null)c.drawBitmap(art,null,dest,p);
+            else{p.setColor(disc);c.drawCircle(b.left+s.cx,b.top+s.cy,s.w*113f/1440,p);}
         }
         public void setAlpha(int i){p.setAlpha(i);}
         public void setColorFilter(ColorFilter f){p.setColorFilter(f);}
@@ -86,44 +171,36 @@ public final class InkPanel {
     }
     void header(LinearLayout body,LinearLayout head,TextView title,TextView count){
         Button dark=(Button)head.getChildAt(1),light=(Button)head.getChildAt(2);
-        // Keep the original XML click handler and its persisted theme preference.
         final Button mode=night?light:dark;head.removeView(night?dark:light);
         mode.setContentDescription(night?"Mặt trăng, chuyển sang giao diện sáng":"Mặt trời, chuyển sang giao diện tối");
-        mode.setText("");mode.setStateListAnimator(null);mode.setElevation(0);mode.setBackgroundTintList(null);
-        mode.setMinWidth(0);mode.setMinHeight(0);mode.setPadding(0,0,0,0);
-        mode.setBackground(new RippleDrawable(ColorStateList.valueOf(night?0x40fadb96:0x30ce563b),null,tile(-1,0,24)));
-        mode.setLayoutParams(new LayoutParams(dp(48),dp(48)));
-        head.setBaselineAligned(false);head.setGravity(Gravity.CENTER_VERTICAL);
-        Bitmap art=null;
-        try(InputStream in=a.getAssets().open(night?"modbridge/ui/night.png":"modbridge/ui/dawn.png")){
-            art=BitmapFactory.decodeStream(in);
-        }catch(IOException e){Log.w("InkPanel","Landscape",e);}
-        head.setBackground(new Landscape(art,sky,night?0xfffadb96:0xffce563b));
-        head.addOnLayoutChangeListener(new View.OnLayoutChangeListener(){
-            public void onLayoutChange(View v,int l,int t,int r,int b,int ol,int ot,int or,int ob){
-                SkyLayout scene=new SkyLayout(r-l,b-t);
-                mode.setX(scene.buttonLeft(mode.getWidth()));mode.setY(scene.buttonTop(mode.getHeight()));
-            }
+        button(mode,text,0,0,32,12,48);mode.setText("");mode.setPadding(0,0,0,0);
+        mode.setCompoundDrawables(null,null,null,null);mode.setLayoutParams(new LayoutParams(dp(48),dp(48)));
+        Bitmap art=read(night?"modbridge/ui/night.png":"modbridge/ui/dawn.png",width<340?2:1);
+        head.setBackground(new Landscape(art,sky,night?0xffffe5a4:0xffc23f26));
+        head.setPadding(0,0,0,0);head.setBaselineAligned(false);head.setGravity(Gravity.TOP|Gravity.LEFT);
+        title.setText("Quỷ Cốc Bát Hoang");label(title,18,text,serif);
+        if(art!=null){title.setVisibility(View.GONE);head.setContentDescription(title.getText());}
+        else title.setLayoutParams(new LayoutParams(0,AUTO,1));
+        LayoutParams h=new LayoutParams(FULL,dp(Math.min(244,Math.max(94,(width-50)*704f/1440))));
+        h.setMargins(dp(25)-pad,0,dp(25)-pad,0);head.setLayoutParams(h);
+        head.addOnLayoutChangeListener((v,l,t,r,b,ol,ot,or,ob)->{
+            SkyLayout scene=new SkyLayout(r-l,b-t);
+            int size=Math.max(dp(48),Math.round(scene.w*240f/1440));
+            if(mode.getLayoutParams().width!=size)mode.setLayoutParams(new LayoutParams(size,size));
+            mode.setX(scene.buttonLeft(size));mode.setY(scene.buttonTop(size));
         });
-        head.setPadding(pad,dp(6),0,dp(6));head.setMinimumHeight(dp(Math.min(116,Math.max(90,Math.round(width*.26f)))));
-        LayoutParams h=new LayoutParams(FULL,AUTO);h.setMargins(-pad,0,-pad,0);head.setLayoutParams(h);
-        LinearLayout words=new LinearLayout(a);words.setOrientation(LinearLayout.VERTICAL);
-        title.setText("Quỷ Cốc Bát Hoang");label(title,width<355?18:width<392?20:22,text,serif);
-        label(count,13,muted,Typeface.DEFAULT);count.setPadding(0,dp(4),0,0);
-        body.getChildAt(1).setVisibility(View.GONE);body.removeView(count);head.removeView(title);
-        words.addView(title,new LayoutParams(FULL,AUTO));words.addView(count,new LayoutParams(FULL,AUTO));
-        words.setPadding(0,dp(7),dp(Math.round(Math.min(width,446)*.23125f)-16),dp(7));
-        head.addView(words,0,new LayoutParams(0,AUTO,1f));
+        body.getChildAt(1).setVisibility(View.GONE);body.removeView(count);
+        label(count,12,muted,Typeface.DEFAULT);count.setPadding(0,dp(3),0,0);
     }
     void setup(final LinearLayout body,ScrollView scroll){
         LinearLayout head=(LinearLayout)body.getChildAt(0),actions=a.findViewById(0x7f060025),tools=a.findViewById(0x7f0600e7);
         TextView title=a.findViewById(0x7f0600ac),count=a.findViewById(0x7f0600e6),status=a.findViewById(0x7f0600e0);
         TextView section=(TextView)body.getChildAt(5),foot=(TextView)body.getChildAt(8);
         Button launch=a.findViewById(0x7f0600e1);LinearLayout bar=(LinearLayout)launch.getParent();
-        Window win=a.getWindow();win.setStatusBarColor(sky);win.setNavigationBarColor(Build.VERSION.SDK_INT>=26?page:0xff14292c);
+        Window win=a.getWindow();win.setStatusBarColor(desk);win.setNavigationBarColor(desk);
         View decor=win.getDecorView();int mask=View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
         if(Build.VERSION.SDK_INT>=26)mask|=View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
-        int f=decor.getSystemUiVisibility();decor.setSystemUiVisibility(night?f&~mask:f|mask);
+        int f=decor.getSystemUiVisibility();decor.setSystemUiVisibility(f&~mask);
         View root=(View)scroll.getParent();
         if(Build.VERSION.SDK_INT>=35){
             root.setOnApplyWindowInsetsListener(new View.OnApplyWindowInsetsListener(){
@@ -134,63 +211,71 @@ public final class InkPanel {
             });
             root.requestApplyInsets();
         }
-        root.setBackgroundColor(page);scroll.setBackgroundColor(page);
-        body.setClipToPadding(false);body.setPadding(pad,0,pad,dp(90));
-        line(actions,12);actions.setBaselineAligned(false);
+        root.setBackgroundColor(desk);scroll.setBackground(scrollPaper());body.setBackgroundColor(0);
+        scroll.setClipToPadding(true);scroll.setPadding(0,shaft,0,shaft+dp(64));
+        body.setClipToPadding(false);body.setPadding(pad,0,pad,0);
+        line(actions,0);actions.setBaselineAligned(false);actions.setBackground(new Silk(3));
+        String[] labels={"Nhập ZIP","Thư mục","Chẩn đoán"};
         for(int i=0;i<3;i++){
-            Button b=(Button)actions.getChildAt(i);Drawable icon=b.getCompoundDrawables()[1];
-            button(b,jade,paper,border,12,width<355?12:13,64);
-            if(icon!=null){icon.setBounds(0,0,dp(22),dp(22));b.setCompoundDrawables(null,icon,null,null);}
-            LayoutParams p=new LayoutParams(0,FULL,1f);if(i>0)p.leftMargin=dp(8);b.setLayoutParams(p);
+            Button b=(Button)actions.getChildAt(i);b.setCompoundDrawables(null,null,null,null);
+            button(b,jade,0,0,0,width<355?12:14,52);b.setTypeface(serif);b.setText(labels[i]);
+            b.setLayoutParams(new LayoutParams(0,FULL,1f));
         }
-        line(status,9);status.setBackground(null);status.setGravity(Gravity.CENTER);status.setPadding(0,0,0,0);
+        line(status,4);status.setBackground(null);status.setGravity(Gravity.CENTER);status.setPadding(0,dp(3),0,dp(3));
         label(status,12,muted,Typeface.DEFAULT);
-        section.setText("Mod của tôi");label(section,18,text,serif);line(section,13);
-        GradientDrawable mark=tile(accent,0,2);mark.setBounds(0,0,dp(4),dp(16));
-        section.setCompoundDrawables(mark,null,null,null);section.setCompoundDrawablePadding(dp(8));
-        line(a.findViewById(0x7f0600df),8);line(tools,2);
+        section.setText("Mod của tôi");label(section,17,text,serif);section.setCompoundDrawables(null,null,null,null);
+        line(a.findViewById(0x7f0600df),0);line(tools,4);
         tools.setOrientation(LinearLayout.HORIZONTAL);tools.setBaselineAligned(false);
         for(int i=0;i<tools.getChildCount();i++){
-            Button b=(Button)tools.getChildAt(i);button(b,jade,0,border,10,13,48);
+            Button b=(Button)tools.getChildAt(i);button(b,jade,0,0,0,13,48);plaque(b);
             if("modbridge-repair-gallery".equals(b.getTag()))b.setText("Sửa hiển thị thư viện");
             if("modbridge-storage-maintenance".equals(b.getTag()))b.setText("Dung lượng & dọn dẹp");
-            LayoutParams p=new LayoutParams(0,FULL,1f);if(i>0)p.leftMargin=dp(8);b.setLayoutParams(p);
+            b.setLayoutParams(new LayoutParams(0,FULL,1f));
         }
         Button runtime=new Button(a);runtime.setText("Quản lý runtime  ›");
-        button(runtime,jade,0,0,10,13,48);line(runtime,4);
-        runtime.setOnClickListener(new View.OnClickListener(){public void onClick(View v){ModuleUi.show(a);}});
-        body.addView(runtime,body.indexOfChild(foot));
-        line(foot,2);foot.setText("Hãy lưu tiến trình trước khi khởi động lại game.");label(foot,12,muted,Typeface.DEFAULT);
-        bar.setElevation(0);bar.setBackgroundColor(page);bar.setPadding(pad,0,pad,dp(10));bar.getChildAt(0).setBackgroundColor(border);
-        line(launch,10);button(launch,0xfffff4d8,night?0xff21645c:0xff145a52,night?0xff618e7c:0xff145a52,14,17,52);
-        launch.setPadding(dp(18),dp(10),dp(18),dp(10));launch.setTypeface(serif);
-        bar.addOnLayoutChangeListener(new View.OnLayoutChangeListener(){
-            public void onLayoutChange(View v,int l,int t,int r,int b,int ol,int ot,int or,int ob){
-                int bottom=b-t+dp(16);if(body.getPaddingBottom()!=bottom)body.setPadding(pad,0,pad,bottom);
-            }
+        button(runtime,jade,0,0,0,14,48);plaque(runtime);line(runtime,0);
+        runtime.setOnClickListener(v->ModuleUi.show(a));body.addView(runtime,body.indexOfChild(foot));
+        line(foot,5);foot.setBackground(tile(wash(),0,0));foot.setPadding(dp(5),dp(4),dp(5),dp(4));
+        foot.setText("Hãy lưu tiến trình trước khi khởi động lại game.");label(foot,12,muted,Typeface.DEFAULT);
+        bar.setElevation(0);bar.setBackground(null);bar.setPadding(pad,0,pad,shaft+dp(5));bar.getChildAt(0).setVisibility(View.GONE);
+        line(launch,2);button(launch,0xfffff2cf,0,0,0,width<355?15:17,60);launchStyle(launch);
+        launch.setPadding(dp(8),dp(11),dp(8),dp(11));
+        bar.addOnLayoutChangeListener((v,l,t,r,b,ol,ot,or,ob)->{
+            int bottom=b-t;if(scroll.getPaddingBottom()!=bottom)scroll.setPadding(0,shaft,0,bottom);
         });
-        header(body,head,title,count);
+        header(body,head,title,count);OrderUi.header(this,body,section,count);
     }
     void card(View v){
         if(v instanceof TextView){
-            TextView empty=(TextView)v;label(empty,14,muted,Typeface.DEFAULT);empty.setGravity(Gravity.CENTER);
+            TextView empty=(TextView)v;label(empty,14,muted,medium);empty.setGravity(Gravity.CENTER);
             empty.setText("Chưa có mod\n\nNhập ZIP hoặc thư mục xuất từ PC có chứa ModExportData.cache.");
-            empty.setPadding(dp(18),dp(22),dp(18),dp(22));empty.setBackground(tile(paper,border,14));return;
+            empty.setPadding(dp(18),dp(22),dp(18),dp(22));empty.setBackground(leaf(false));return;
         }
-        LinearLayout item=(LinearLayout)v,row=(LinearLayout)item.getChildAt(0),tail=(LinearLayout)item.getChildAt(2);
+        LinearLayout item=(LinearLayout)v;
+        if(item.getOrientation()==LinearLayout.HORIZONTAL)return;
+        LinearLayout row=(LinearLayout)item.getChildAt(0),tail=(LinearLayout)item.getChildAt(2);
         TextView title=(TextView)row.getChildAt(1),details=(TextView)item.getChildAt(1),note=(TextView)tail.getChildAt(0);
-        Switch sw=(Switch)row.getChildAt(2);Button remove=(Button)tail.getChildAt(1);
-        item.setBackground(tile(paper,border,14));item.setPadding(dp(12),dp(9),dp(10),dp(2));
-        LayoutParams p=new LayoutParams(FULL,AUTO);p.bottomMargin=dp(9);item.setLayoutParams(p);
-        row.setBaselineAligned(false);tail.setBaselineAligned(false);row.setGravity(Gravity.CENTER_VERTICAL);tail.setGravity(Gravity.CENTER_VERTICAL);
-        LayoutParams pic=new LayoutParams(dp(42),dp(42));pic.rightMargin=dp(10);row.getChildAt(0).setLayoutParams(pic);
-        label(title,15,text,medium);title.setPadding(0,0,dp(4),0);
-        sw.setShowText(false);sw.setMinimumHeight(dp(48));sw.setMinimumWidth(dp(48));sw.setSwitchPadding(0);
-        sw.setThumbTintList(colors(jade,night?0xffa4b2b1:0xff738986));sw.setTrackTintList(colors(night?0xff367268:0xff97c6b8,night?0xff506467:0xffd4ddd9));
-        label(details,12,muted,Typeface.DEFAULT);details.setPadding(dp(1),dp(3),0,0);
+        Switch sw=(Switch)row.getChildAt(2);Button remove=(Button)tail.getChildAt(1);View pic=row.getChildAt(0);
+        row.removeAllViews();tail.removeAllViews();item.removeAllViews();item.setOrientation(LinearLayout.HORIZONTAL);
+        item.setBaselineAligned(false);item.setGravity(Gravity.CENTER_VERTICAL);item.setBackground(leaf(false));
+        item.setPadding(0,dp(9),0,dp(9));item.setMinimumHeight(dp(79));line(item,0);
+        int size=width<355?30:38;LayoutParams image=new LayoutParams(dp(size),dp(size));image.rightMargin=dp(8);
+        pic.setBackground(tile(paper,edge(),size));pic.setClipToOutline(true);item.addView(pic,image);
+        row.setOrientation(LinearLayout.VERTICAL);row.setPadding(0,0,dp(2),0);row.setGravity(Gravity.START);
+        item.addView(row,new LayoutParams(0,AUTO,1f));
+        label(title,15,text,serif);label(details,12,muted,Typeface.DEFAULT);
         String n=note.getText().toString();label(note,12,n.contains("Thất bại")||n.contains("Chưa hoàn tất")?red:jade,Typeface.DEFAULT);
-        button(remove,red,0,0,9,13,48);remove.setLayoutParams(new LayoutParams(AUTO,AUTO));remove.setPadding(dp(9),0,dp(9),0);
-        remove.setContentDescription("Gỡ bỏ "+title.getText());
+        for(TextView t:new TextView[]{title,details,note}){
+            t.setPadding(0,t==title?0:dp(2),0,0);row.addView(t,new LayoutParams(FULL,AUTO));
+        }
+        // Keep the native Switch, checked state, accessibility and repository callbacks.
+        sw.setShowText(false);sw.setSwitchMinWidth(0);sw.setThumbDrawable(null);sw.setTrackDrawable(null);
+        sw.setPadding(0,0,0,0);sw.setBackgroundTintList(null);
+        StateListDrawable seal=new StateListDrawable();seal.addState(new int[]{android.R.attr.state_checked},new Silk(6));
+        seal.addState(new int[]{},new Silk(7));sw.setBackground(seal);sw.setAlpha(sw.isEnabled()?1f:.45f);
+        item.addView(sw,new LayoutParams(dp(48),dp(48)));
+        button(remove,red,0,0,0,13,48);remove.setText("Gỡ");remove.setPadding(0,0,0,0);
+        remove.setContentDescription("Gỡ bỏ "+title.getText());item.addView(remove,new LayoutParams(dp(48),AUTO));
     }
     public static void pending(Activity a){
         TextView status=a.findViewById(0x7f0600e0);
@@ -204,6 +289,7 @@ public final class InkPanel {
             InkPanel panel=new InkPanel(a,night);
             if(!"ink-v1".equals(body.getTag())){panel.setup(body,scroll);body.setTag("ink-v1");}
             for(int i=0;i<cards.getChildCount();i++)panel.card(cards.getChildAt(i));
+            new OrderUi(panel).arrange();
             return true;
         }catch(RuntimeException e){Log.w("InkPanel","Layout",e);return false;}
     }
