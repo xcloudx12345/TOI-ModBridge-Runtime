@@ -4,6 +4,8 @@ def check(lib,t,m,yes,no=()):
  s=subprocess.check_output(['mono','scan.exe',str(root/(lib+'.dll')),t,m],text=True)
  if not all(x in s for x in yes) or any(x in s for x in no):errors.append(t+'.'+m)
 b='BridgeRuntime';u='MobileMusiRuntime';a='UnityEngine.Il2CppAssetBundleManager';l='Il2CppInterop.Runtime'
+check(b,'PCGameApi','PatchAll',['Drama25::Install','CreateClassProcessor','FrameworkFaturyCompat::Install'])
+check(u,'Drama25','Install',['UIDramaBigTexture','UIDramaDialogue','UIDramaSutraLetter','HarmonyLib.Harmony::Patch','Fatury.Casino.JcK'])
 check(b,'FrameworkFaturyCompat','Install',['RegisterFatury','SelectingPortrait'],['ldstr "SelectingPortrait"']);
 # M Framework 4.00 adds FrameworkNpcCreationBoundaryPatch to InitNpc.
 install=subprocess.check_output(['mono','scan.exe',str(root/(b+'.dll')),'NpcCreationScheduling','Install'],text=True)

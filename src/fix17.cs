@@ -231,6 +231,17 @@ if(member.DeclaringType is TypeDefinition && member.DeclaringType.Module==a)cont
  }
  var p=Method(v,"PresentSoftwarePreview");if(At(p,0x26b).Operand as string!="UnityEngine.RenderTexture::IsCreated")throw new Exception();
  Clear(p,0x26b,0x270);Set(At(p,0x277),OpCodes.Nop);Set(At(p,0x27c),OpCodes.Callvirt,m.ImportReference(Method(core.GetType("UnityEngine.RenderTexture"),"IsCreated")));
+ // Redirect only the recognized Fatury patch. Other classes keep the original processor.
+ var all=Method(b.GetType("GGBH.ModBridge.PCGameApi"),"PatchAll");
+ var processor=At(all,0x43);var advance=At(all,0x51);
+ if(processor.OpCode!=OpCodes.Ldarg_0 || processor.Next.OpCode!=OpCodes.Ldloc_2 ||
+    ((MethodReference)processor.Next.Next.Operand).Name!="CreateClassProcessor" || advance.OpCode!=OpCodes.Ldloc_1)
+  throw new Exception("PatchAll layout");
+ var inject=all.Body.GetILProcessor();
+ inject.InsertBefore(processor,inject.Create(OpCodes.Ldarg_0));
+ inject.InsertBefore(processor,inject.Create(OpCodes.Ldloc_2));
+ inject.InsertBefore(processor,inject.Create(OpCodes.Call,b.ImportReference(Method(m.GetType("Drama25"),"Install"))));
+ inject.InsertBefore(processor,inject.Create(OpCodes.Brtrue,advance));
  TraceStartup(m,b);
  PatchOrder(Environment.GetEnvironmentVariable("STORY22")=="1"?TraceStory(m,b):null);
  Write(m);Write(b);

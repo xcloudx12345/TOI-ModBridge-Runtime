@@ -17,3 +17,17 @@ assert '999' not in s and s.count('Chưa có mẫu')==1 and s.count('Chưa thấ
 print('PASS v22 partial diagnostics, previous session and PID isolation')
 assert s.count('t6=0/3')==3 and 'lặp thêm 1 lần' in s and '[重复' not in s,s
 assert 'v23' in ' '.join(story22([dict(message='[W23] FMQkR0 phase before')]))
+from diagnose import analyze
+b=io.BytesIO()
+with zipfile.ZipFile(b,'w') as z:
+ z.writestr('diagnostic-session.json',json.dumps(dict(pid=7,session='d')))
+ z.writestr('events.jsonl',json.dumps(dict(pid=7,session='d',message='[Error] System.NullReferenceException: x\n at _UnhollowedWrapper_Il2Cpp_UIDramaBase::UpdateUI(UIDramaBase this)')))
+assert 'DRAMA_UI' in analyze(b)
+print('PASS dialogue callback error identified without a fatal stack')
+b=io.BytesIO()
+with zipfile.ZipFile(b,'w') as z:
+ z.writestr('diagnostic-session.json',json.dumps(dict(pid=8,session='d')))
+ z.writestr('events.jsonl','\n'.join(json.dumps(dict(pid=pid,session='d',message=m)) for pid,m in [(7,'UIDramaBase::UpdateUI'),(8,'[W25] drama.ready targets=9'),(8,'[W25] drama.begin UIDramaBigTexture')]))
+s=analyze(b)
+assert 'DRAMA_UI' not in s and 'drama.ready targets=9 → drama.begin UIDramaBigTexture' in s,s
+print('PASS current drama stage without stale callback error')

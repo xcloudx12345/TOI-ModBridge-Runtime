@@ -11,3 +11,8 @@ plan['events']=[dict(stage='order_applied')]
 data=report();data['events'].reverse();s=' '.join(load_order(7,{},data,plan))
 assert 'order_applied' in s and 'Fatury → Tru Tiên' in s and 'Cảnh báo' not in s,s
 print('PASS v21 engine results, plan status, failures and PID filtering')
+end=dict(stage='engine_initialization_selection')
+seq=[result('q9CYCo'),result('FMQkR0'),end,result('FMQkR0'),result('q9CYCo'),end,result('q9CYCo')]
+s='\n'.join(load_order(7,{},dict(pid=7,events=seq),{}))
+assert s.count('Game nạp thành công')==3 and s.count('Cảnh báo')==1 and 'Tru Tiên → Fatury →' not in s,s
+print('PASS distinct loader generations and per-round dependency warning')

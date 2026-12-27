@@ -3,6 +3,7 @@ from collections import Counter
 from pathlib import Path
 import re,sys,zipfile,json,datetime
 rules={
+ 'DRAMA_UI':(r'UIDramaBase::UpdateUI|\[W25\] drama\.error','Kiểm tra phiên bản Fatury và mốc [W25] drama.ready, begin, return. Cần đối chiếu thời điểm thoát để kết luận nguyên nhân.'),
  'BUNDLE_VERSION':('BUNDLE_VERSION|Bundle Unity version needs verification','Kiểm tra Unity của mod và tệp serialized.'),
  'TYPE_TREE':('TYPE_TREE|Bundle has no type tree','Cần bản bundle có type tree.'),
  'PLATFORM':('code=PLATFORM|Bundle platform needs verification','Kiểm tra nền tảng gốc của bundle.'),
@@ -99,14 +100,21 @@ def load_order(pid,runtime,engine,plan):
   entry=state[-1];reason=entry.get('reason') or entry.get('exceptionType')
   out.append('  Xếp thứ tự | '+entry['stage']+(' · '+str(reason)[:100] if reason else ''))
  projects=[mod(r) for r in rows(runtime,'projects')]
- results=[r for r in rows(engine) if r.get('stage')=='engine_load_result']
- loaded=[mod(r) for r in results if r.get('hasData') is True and r.get('failurePresent') is False]
- if projects and projects!=loaded:out.append('  Danh sách runtime | '+show(projects))
- if loaded:out.append('  Game nạp thành công | '+show(loaded))
- failed=[mod(r) for r in results if r.get('failurePresent') is True or r.get('hasData') is False]
- if failed:out.append('  Game báo lỗi hoặc thiếu dữ liệu | '+show(failed))
- if 'FMQkR0' in loaded and 'q9CYCo' in loaded and loaded.index('FMQkR0')<loaded.index('q9CYCo'):
-  out.append('  Cảnh báo | Game nạp Tru Tiên trước Fatury.')
+ rounds=[];batch=[]
+ for r in rows(engine):
+  if r.get('stage')=='engine_load_result':batch.append(r)
+  elif r.get('stage')=='engine_initialization_selection' and batch:
+   rounds.append(batch);batch=[]
+ if batch:rounds.append(batch)
+ if projects:out.append('  Danh sách runtime | '+show(projects))
+ for i,results in enumerate(rounds,1):
+  if len(rounds)>1:out.append(f'  Lượt nạp {i}/{len(rounds)}')
+  loaded=[mod(r) for r in results if r.get('hasData') is True and r.get('failurePresent') is False]
+  if loaded:out.append('  Game nạp thành công | '+show(loaded))
+  failed=[mod(r) for r in results if r.get('failurePresent') is True or r.get('hasData') is False]
+  if failed:out.append('  Game báo lỗi hoặc thiếu dữ liệu | '+show(failed))
+  if 'FMQkR0' in loaded and 'q9CYCo' in loaded and loaded.index('FMQkR0')<loaded.index('q9CYCo'):
+   out.append('  Cảnh báo | Game nạp Tru Tiên trước Fatury.')
  return out
 
 def story22(events):
@@ -159,6 +167,8 @@ def timeline(path):
    if not suf:out.extend(load_order(pid,parse(read('runtime.json')),parse(read('private-load-diagnostics.json')),parse(read('mod-load-order-diagnostics.json'))))
    out.extend(startup(events))
    out.extend(story22(session))
+   drama=[str(e.get('message',''))[6:120] for e in events if str(e.get('message','')).startswith('[W25] drama.')]
+   if drama:out.append('  Giao diện hội thoại | '+' → '.join(drama[-6:]))
    if last:out.append('  Sự kiện cuối '+str(last.get('timeUtc'))+' '+str(last.get('message','')).split('] ')[-1][:105])
    markers=[str(e.get('timeUtc',''))[11:23]+' '+str(e['message'])[6:90] for e in events if str(e.get('message','')).startswith(('[W13] ','[W14] ','[W15] ','[W16] ','[W17] ','[W18] ','[W19] '))]
    if markers:out.append('  Mốc runtime gần nhất (UTC)');out.extend('    '+m for m in markers[-16:])
@@ -281,7 +291,7 @@ def analyze(path):
     except (ValueError,RecursionError):notes.append('Không đọc được cấu trúc lịch sử thoát.')
    stale=False
    for line_no,s in enumerate(lines[start:],start+1):
-    if known and n in ('events.jsonl','alerts.jsonl','mframework.jsonl','managed.log'):
+    if current and n in ('events.jsonl','alerts.jsonl','mframework.jsonl','managed.log'):
      msg=None
      if n=='managed.log':
       tag=re.search(r'\[session=([^\]]+)\]\[pid=(\d+)\]',s)
@@ -294,6 +304,7 @@ def analyze(path):
      else:
       try:e=json.loads(s)
       except (ValueError,RecursionError):e=None
+      if isinstance(e,dict) and (('session' in e and e['session']!=current[0]) or ('pid' in e and e['pid']!=current[1])):continue
       if isinstance(e,dict) and (e.get('session'),e.get('pid'))==current:
        msg=str(e.get('message',''))
        if n!='events.jsonl' and msg in known:continue
@@ -309,7 +320,7 @@ def analyze(path):
      hits[key]+=1;ctx=' '.join(re.findall(r'(?:pid|stage|mod|rc|code)=[a-zA-Z0-9_.-]+',s)[:5]);examples[key]=f'{n} dòng {line_no} {ctx}'
  if not any('v11-game.log' in s for s in notes):notes.append('Thiếu mốc khởi động v11 của game. Kiểm tra đúng ZIP và thời điểm xuất.')
  if old:notes.append('Đã tách dòng managed.log của phiên khác có PID '+', '.join(sorted(old))+'.')
- out=['TOI v24 • Chẩn đoán tại máy','Đây là dấu hiệu theo dòng. Log hệ thống có thể chứa phiên cũ. Đối chiếu PID và thời gian.']+notes
+ out=['TOI v25 • Chẩn đoán tại máy','Đây là dấu hiệu theo dòng. Log hệ thống có thể chứa phiên cũ. Đối chiếu PID và thời gian.']+notes
  for key,count in hits.most_common():out.append(f'{key} ({count}) | {examples[key]} | '+rules.get(key,('','Xem stack và các dòng ngay trước sự kiện.'))[1])
  if not hits and not any(x.startswith('Cảnh báo') for x in notes):out.append('Không có dấu hiệu bổ sung ngoài báo cáo từng phiên. Điều này chưa xác nhận game chạy ổn định.')
  return timeline(path)+chr(10)+chr(10).join(out)

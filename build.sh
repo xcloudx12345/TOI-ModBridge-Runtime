@@ -7,7 +7,10 @@ mode=$1
 export MODE="$mode"
 export STORY22=0 STORY23=0
 if [[ "$mode" == module ]]; then
- case "${2:-}" in 22) export STORY22=1 ;; 23) export STORY22=1 STORY23=1 ;; esac
+ rev=${2:-21}
+ [[ "$rev" =~ ^[1-9][0-9]{1,8}$ ]] && ((rev>=17)) || { echo 'Invalid module revision' >&2; exit 2; }
+ if ((rev>=22)); then export STORY22=1; fi
+ if ((rev>=23)); then export STORY23=1; fi
 fi
 if [[ "$mode" == apk || -z "${TOI_BASE_RUNTIME:-}" ]]; then : "${APK:?Absolute path to v16 APK}"; fi
 if [[ -n "${PYTHONOPTIMIZE:-}" ]]; then echo 'Python assertions required'; exit 1; fi
@@ -46,11 +49,13 @@ if [[ -n "${DOTNET8:-}" ]]; then
  cp PortableTest.runtimeconfig.json OrderTest.runtimeconfig.json
  "$DOTNET8" OrderTest.exe patched/ManagedStudyCompat.dll
  bash tests/order21.sh
+ bash tests/drama25.sh
  if [[ "$STORY22" == 1 ]]; then bash tests/story22.sh; fi
 fi
 mcs -out:StartupTest.exe Startup19.cs tests/Startup19.cs
 mono StartupTest.exe
 if [ "$mode" = apk ]; then
+ python3 tests/pack24.py
  export BASE_SMALI=$PWD/base-smali
  java org.jf.baksmali.Main disassemble base.dex -o "$BASE_SMALI"
  bash dex.sh
@@ -63,8 +68,8 @@ else
  bash module-test.sh
 fi
 if [[ "$mode" == module && -n "${2:-}" && "$2" != 21 ]]; then
- [[ "$2" =~ ^[1-9][0-9]{1,8}$ ]] || exit 2
  python3 module.py patched/runtime.zip "TOI_v$2.toirt" "$2"
+ java -Xmx384m -ea -cp testclasses:jclasses com.guigugame.modbridge.ModuleTest "$2"
  rm TOI_v21.toirt
 fi
 sha256sum TOI_*.toirt

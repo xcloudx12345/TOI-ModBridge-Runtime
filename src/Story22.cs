@@ -184,23 +184,47 @@ ids==null?Join(" keys=",keys):Join(" distinct=",ids.Count," sample=",Sample(ids)
             Log(Join("dungeon",Hits(dungeon,found,n)));
         }
     }
-    static bool started;
-    public static void Start(string command,string mod,string status) {
-        if(started || command!="InitModMain" || status!="initialized" || mod!="Fatury") return;
-        try {
-            Il2CppInterop.Runtime.Injection.ClassInjector.RegisterTypeInIl2Cpp<StoryClock22>();
-            var obj=new UnityEngine.GameObject("ModBridgeStory22");
-            UnityEngine.Object.DontDestroyOnLoad(obj);
-            obj.AddComponent<StoryClock22>();
-            started=true; if(active) Log("clock ready");
-        } catch(Exception e) { Log(Join("clock_error kind=",e.GetType().Name)); }
+    static bool started, registered;
+    static int failures;
+    static void Reset() {
+        lock(gate) {
+            active=false;
+            events.Clear(); drama.Clear(); dialogue.Clear(); dungeon.Clear();
+#if STORY23
+            firstFrame=false; currentPhase=null;
+            signatures.Clear(); ambiguous.Clear(); dungeonBase.Clear();
+#endif
+            tick=matches=failures=0; budget=96;
+            StoryClock22.ResetClock();
+        }
     }
+    public static void Start(string command,string mod,string status) {
+        if(mod!="Fatury") return;
+        if(command=="DestroyModMain") { Reset(); return; }
+        if(started || !active || command!="InitModMain" || status!="initialized") return;
+        UnityEngine.GameObject obj=null;
+        try {
+            if(!registered) {
+                Il2CppInterop.Runtime.Injection.ClassInjector.RegisterTypeInIl2Cpp<StoryClock22>();
+                registered=true;
+            }
+            obj=new UnityEngine.GameObject("ModBridgeStory22");
+            UnityEngine.Object.DontDestroyOnLoad(obj);
+            if(ReferenceEquals(obj.AddComponent<StoryClock22>(),null)) throw new InvalidOperationException();
+            started=true; if(active) Log("clock ready");
+        } catch(Exception e) {
+            try { if(!ReferenceEquals(obj,null)) UnityEngine.Object.Destroy(obj); } catch(Exception) {}
+            Log(Join("clock_error kind=",e.GetType().Name));
+        }
+    }
+    internal static void Stopped() { started=false; }
     public static void Fallback() { if(!started) Poll(); }
     public static bool Done() { return tick>=181 || !active; }
     // Both clocks run on the Unity thread. Only one may advance the sample counter.
     public static void Poll() {
         if(!active || tick>=181) return;
         lock(gate) {
+            if(!active || tick>=181) return;
             try {
                 var world=g.world;
 #if STORY23
@@ -226,7 +250,10 @@ ids==null?Join(" keys=",keys):Join(" distinct=",ids.Count," sample=",Sample(ids)
                 var mgr=world.fortuitousTrigger;
                 if(mgr==null) Log("map unavailable");
                 else Log(Join("map t6=",RuntimeList(mgr.trigger6?.items)," t10=",RuntimeList(mgr.trigger10?.items)," t11=",RuntimeList(mgr.trigger11?.items)));
-            } catch(Exception e) { Log(Join("world_error kind=",e.GetType().Name)); tick=181; }
+            } catch(Exception e) {
+                Log(Join("world_error kind=",e.GetType().Name," tick=",tick," attempt=",++failures));
+                if(failures>=3) { Log("world probe stopped"); tick=181; }
+            }
         }
     }
     public static void Dialogue(int id,bool opened) {
@@ -241,12 +268,15 @@ ids==null?Join(" keys=",keys):Join(" distinct=",ids.Count," sample=",Sample(ids)
 public class StoryClock22 : UnityEngine.MonoBehaviour {
     public StoryClock22(IntPtr ptr):base(ptr) {}
     private static float next;
-    private static int checks;
+    internal static void ResetClock() { next=0; }
     public void Update() {
         float now=UnityEngine.Time.realtimeSinceStartup;
         if(now<next) return;
         next=now+1f;
         Story22.Poll();
-        if(++checks>60 && Story22.Done()) enabled=false;
+        if(Story22.Done()) {
+            Story22.Stopped();
+            try { enabled=false; UnityEngine.Object.Destroy(gameObject); } catch(Exception) {}
+        }
     }
 }

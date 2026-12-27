@@ -68,5 +68,27 @@ class Story {
    Console.WriteLine("PASS v23 isolated collections, negative ID, ambiguous signatures, no typed hits, null lookup, missing tables");
   }
   Console.WriteLine("PASS v22 .NET relay, input isolation, missing and duplicate IDs, wrong bucket, map, dialogue, bounded polls");
+  for(int round=1;round<=4;round++) {
+   MFrameworkAndroidRewrite.log="";
+   stage.Invoke(null,new object[]{"DestroyModMain","Fatury","destroyed"});
+   g.unavailable=true;
+   say.Invoke(null,new object[]{77,true});poll.Invoke(null,null);
+   Check(!MFrameworkAndroidRewrite.log.Contains("open id=")&&!MFrameworkAndroidRewrite.log.Contains("world_error"));
+   if(round==2) {
+    stage.Invoke(null,new object[]{"InitModMain","Fatury","initialized"});
+    poll.Invoke(null,null);Check(!MFrameworkAndroidRewrite.log.Contains("world_error"));continue;
+   }
+   input.Invoke(null,new object[]{ns,"FortuitousEvent",new[]{Id("42")}});
+   stage.Invoke(null,new object[]{"InitModMain","Fatury","initialized"});
+   clock=(UnityEngine.MonoBehaviour)UnityEngine.GameObject.last;
+   Check(clock.enabled);
+   UnityEngine.Time.realtimeSinceStartup=500+round*300;
+   update.Invoke(clock,null);Check(MFrameworkAndroidRewrite.log.Contains("world_error"));
+   g.unavailable=false;
+   for(int j=0;j<190;j++) {UnityEngine.Time.realtimeSinceStartup+=1; if(clock.enabled)update.Invoke(clock,null);}
+   s=MFrameworkAndroidRewrite.log;
+   Check(s.Contains("world tick=1 eventIds=1 dramaIds=0 dialogueIds=0") && s.Contains("world tick=181 ") && !clock.enabled);
+  }
+  Console.WriteLine("PASS destroy, reload, disabled mod, transient world exception, renewed log budget");
  }
 }

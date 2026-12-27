@@ -1,7 +1,11 @@
 import os,zipfile as Z,struct,copy,pathlib,shutil
+from native24 import LIB,adapt
 P=pathlib.Path
 src=Z.ZipFile(os.environ['APK']);tail=src.getinfo('assets/modbridge/runtime.zip').header_offset;updated={'assets/modbridge/runtime.zip':'patched/runtime.zip','classes2.dex':'patched/classes2.dex'}
 for name in ('dawn.png','night.png'):updated['assets/modbridge/ui/'+name]='scroll/'+name
+if src.getinfo(LIB).header_offset<tail:raise ValueError('Bridge outside APK rewrite range')
+P('patched/bridge.so').write_bytes(adapt(src.read(LIB)))
+updated[LIB]='patched/bridge.so'
 with open(os.environ['APK'],'rb') as inp,open('unsigned.apk','wb') as out:
  remain=tail
  while remain:

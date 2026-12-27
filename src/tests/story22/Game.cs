@@ -1,6 +1,11 @@
 using Il2CppSystem.Collections.Generic;
 namespace Il2Cpp {
- public static class g { public static ConfMgr conf {get;set;} public static WorldMgr world {get;set;} }
+ public static class g {
+  public static ConfMgr conf {get;set;}
+  public static bool unavailable;
+  static WorldMgr current;
+  public static WorldMgr world {get {if(unavailable)throw new System.InvalidOperationException();return current;} set {current=value;}}
+ }
  public class ConfMgr {
   public ConfFortuitousEvent fortuitousEvent {get;set;}
   public ConfDramaTrigger dramaTrigger {get;set;}
