@@ -1,13 +1,31 @@
-# Quỷ Cốc Bát Hoang quốc tế · Ink v24 và module v25
+# Quỷ Cốc Bát Hoang quốc tế · Ink v31.1 và module v31
 
 Bản này dành cho game 1.1.549 ARM64, Unity 2022.3.62f2c1. Repo lưu mã nguồn phần sửa runtime, bộ nạp module, panel Ink, công cụ dựng và kiểm thử. Cần APK v16 Ink Dynamic hoặc runtime gốc trích từ v16 để dựng. APK game, thư viện bên thứ ba, mod và dữ liệu người chơi nằm ngoài Git. Thư mục history lưu một số bản sửa cũ để tra cứu.
 
+## Bản cập nhật v31.1
+
+APK v31.1 sửa điều kiện chặn Dọn rác lịch sử và Nén bộ nhớ đệm bằng cách theo dõi Activity Unity và khóa tệp theo phiên. Dịch vụ nền và trình chọn tệp cũng dùng tiến trình chính của ứng dụng, nên việc thấy tiến trình đó còn tồn tại chưa xác định được game đang mở. Hai tác vụ vẫn kiểm tra phiên trước khi chạm dữ liệu. Xem [mã nguồn và cách dựng bản sửa bảo trì](src/ink31/maintenance31_1/README.md).
+
+Bản này giữ runtime v31, hai lựa chọn tranh Sơn Hà và Hạc Mây, chế độ sáng tối, cùng 126 thay đổi giao diện từ tệp UI Editor. Tranh mặc định là Sơn Hà của v29 đã trau chuốt. Đổi tranh trong Bảo trì → Đổi tranh. [Thư mục v31](src/ink31/README.md) lưu mã nguồn Java, bản vá C#, dữ liệu bố cục, công cụ tạo tranh và kiểm thử. [Bản v30](RUNTIME-v30.md) bổ sung điều phối vòng cập nhật khi trở về menu. [Ngọc Bội](mods/ngoc-boi/README.md) có mã nguồn riêng cho quạt gom nút nổi.
+
+Cài đè TOI_v31.1_Ink.apk lên v31. Người dùng đang chọn runtime rời cũ cần chọn Dùng bản tích hợp hoặc nhập TOI_v31.toirt để nhận thay đổi runtime v31. Riêng bản sửa bảo trì v31.1 nằm trong APK. Bản dựng đã qua kiểm tra ngoại tuyến, chữ ký và tính toàn vẹn. Chưa xác nhận trực tiếp trong game. Kết quả kiểm tra mới được ghi ở cuối VERIFICATION.md.
+
+Các hướng dẫn v27 dưới đây được giữ lại để dựng nền. Script build.sh ở gốc vẫn là quy trình v27. Với v30, v31 và v31.1, dùng hướng dẫn trong từng thư mục phiên bản.
+
 ## Sử dụng
 
-1. Lưu tiến trình, thoát game rồi giữ APK Ink v24 và chọn module v25. [Xem hướng dẫn thử sự kiện và kết quả rà soát](RUNTIME-v25.md). Bản tích hợp là v21. Giữ nguyên MUSI Wardrobe 3.25 và M Framework 4.00.
+1. Lưu tiến trình, đóng game và cài đè TOI_v27_Ink.apk. Bản sửa thông tin mod nằm trong giao diện APK. Bạn có thể giữ gói runtime đang chọn. Gói TOI_v27.toirt có cùng nội dung runtime với v26 và không cập nhật giao diện trên APK cũ.
 2. Khi có bản cập nhật, vào Mod Manager → Quản lý runtime → Chọn gói và chọn tệp .toirt. Chờ thông báo xác nhận, đóng hẳn game và Mod Manager rồi mở lại. Dùng mục này riêng với chức năng nhập mod ZIP.
 3. Để quay lại, chọn Dùng bản tích hợp và khởi động lại. Nếu lần nạp bị ngắt trước khi hàm khởi tạo bridge trả về, lần mở sau sẽ chọn bản tích hợp. Crash muộn trong game cần quay lại thủ công. Bản tích hợp không thay đổi khi nhập gói.
 4. Thử mở nhân vật, phóng to, đổi trang phục, chuyển thẻ nhiều lần và quan sát chuyển động. Kiểm tra NPC trên thế giới thử mới và thử hủy tạo. Nếu có lỗi, xuất ZIP chẩn đoán mới trong Horus. Chạy `python3 src/diagnose.py duong-dan.zip` để đối chiếu PID, runtime, mốc W16 và W17.
+
+## Chi tiết mod và bảo trì
+
+Trong Mod của tôi, chạm tên, ảnh hoặc mũi tên để mở và thu gọn từng mod. Nút Bật/Tắt và Gỡ hoạt động riêng. Thứ tự nạp vẫn dùng màn hình xếp mod. Phần chi tiết có loại gói, số tệp và dung lượng. Khi mở thẻ, Ink đọc tên gốc, tác giả, phiên bản, mã và mô tả ngay cả khi mod đang tắt hoặc chưa vào game. Nội dung giữ nguyên ngôn ngữ tác giả sử dụng, tối đa 24.000 đơn vị UTF-16 cho mô tả.
+
+Panel ưu tiên ModExportData.cache của gói đã nhập, tiếp đến bản đang dùng trong ModExportData/MB_<id>, cuối cùng là project-v1.txt từ runtime v26 trở lên. Mỗi tệp cache được đọc riêng trên luồng nền với giới hạn 16 MiB. Thông báo khi thiếu tệp, vượt giới hạn, thiếu thông tin dự án hoặc lỗi đọc khác với khi đã đọc được dự án nhưng mô tả trống. Thu gọn rồi mở lại để thử lại khi lỗi. Trong log trình quản lý, mod.details ghi mã rút gọn, trạng thái nguồn và cờ có mô tả, không ghi nội dung. Xem [kết quả kiểm tra hội thoại v25](RUNTIME-v25.md) để biết phạm vi bản sửa Tru Tiên trước đó.
+
+Mục **Bảo trì** thu gọn mặc định. Chọn **Ẩn ảnh mod khỏi Thư viện** để tạo dấu .nomedia và yêu cầu Android quét lại thư mục mod. Chọn đúng thư mục mod khi xử lý bản nguồn đã giải nén. **Dung lượng & dọn dẹp** mở thống kê. Chỉ dọn tệp thừa hoặc nén bộ nhớ đệm sau khi lưu và thoát game. Cả hai tiện ích đều tùy chọn.
 
 ## Dựng bản cập nhật
 
@@ -15,12 +33,12 @@ Cần Bash, Python 3.11+, Mono với mcs, Mono.Cecil 0.11, JDK 17 và OpenSSL. �
 
 ```bash
 export TOI_BASE_RUNTIME=/path/to/runtime-v16.zip
-bash build.sh module 25
+bash build.sh module 27
 ```
 
-Đặt DOTNET8 trỏ đến dotnet 8 để chạy thêm các bài kiểm thử hội thoại và tải lại thế giới. Sửa Routes.cs, Live.cs hoặc fix17.cs trong src trước khi tăng phiên bản. Khi không chỉ định số, script dùng nhãn nội bộ v21. Luôn chỉ định phiên bản mới khi phát hành. Bản dựng nằm trong thư mục riêng dưới out. Chỉ phát hành tệp TOI_v*.toirt đã kiểm tra. Tệp test-update.toirt chỉ là dữ liệu kiểm thử. Gói chứa trọn runtime.zip gồm 372 tệp, có chữ ký RSA 3072 SHA-256 trên bảng phiên bản, đích, mã SHA-256 toàn ZIP và từng tệp. Giới hạn 64 MiB nén, 192 MiB sau giải nén. Có thể chọn lại phiên bản đã ký từ v17. Không có tải tự động qua mạng.
+Đặt DOTNET8 trỏ đến dotnet 8 để chạy thêm các bài kiểm thử hội thoại và tải lại thế giới và truyền thông tin mod giữa C# và Java. Sửa Routes.cs, Live.cs hoặc fix17.cs trong src trước khi tăng phiên bản. Khi không chỉ định số, script dùng phiên bản v27. Luôn chỉ định phiên bản mới khi phát hành. Bản dựng nằm trong thư mục riêng dưới out. Chỉ phát hành tệp TOI_v*.toirt đã kiểm tra. Tệp test-update.toirt chỉ là dữ liệu kiểm thử. Gói chứa trọn runtime.zip gồm 372 tệp, có chữ ký RSA 3072 SHA-256 trên bảng phiên bản, đích, mã SHA-256 toàn ZIP và từng tệp. Giới hạn 64 MiB nén, 192 MiB sau giải nén. Có thể chọn lại phiên bản đã ký từ v17. Không có tải tự động qua mạng.
 
-Để dựng APK, đặt APK trỏ đến v16, ANDROID_JAR trỏ đến android.jar API 34, BT trỏ đến thư mục có d8.jar và apksigner.jar. Đặt CLASSPATH chứa smali, baksmali 2.5.2 và các phụ thuộc. Chạy `bash build.sh apk`. Để chỉ cập nhật thư viện trên Ink 21.3 đã ký, xem [hướng dẫn native v24](RUNTIME-v24.md). Có thể chạy `bash audit.sh` trong thư mục đầu ra APK nếu đã cài pyelftools. Các bài test14, test15, test16 và test_timeline dùng ZIP cũ riêng trên máy. Bộ kiểm tra Mesh.cs cần ward.dll.
+Để dựng APK, đặt TAP43_APK trỏ đến TOI_1.1.329_AutoPort_Graft_Stage3d43.apk để liên kết bộ đọc cache của panel, APK trỏ đến v16, ANDROID_JAR trỏ đến android.jar API 34, BT trỏ đến thư mục có d8.jar và apksigner.jar. Đặt CLASSPATH chứa smali, baksmali 2.5.2 và các phụ thuộc. Chạy `bash build.sh apk`. Để chỉ cập nhật thư viện trên Ink 21.3 đã ký, xem [hướng dẫn native v24](RUNTIME-v24.md). Có thể chạy `bash audit.sh` trong thư mục đầu ra APK nếu đã cài pyelftools. Các bài test14, test15, test16 và test_timeline dùng ZIP cũ riêng trên máy. Bộ kiểm tra Mesh.cs cần ward.dll.
 
 Cần dựng APK mới khi thay UI Android, bộ nạp Java, khóa công khai, thư viện native nằm ngoài runtime.zip hoặc đổi nền game. Phần chuẩn bị mod và phần chạy game đều kiểm tra chữ ký và dùng cùng bản đã chọn sau khi khởi động lại. Thay gói giữa phiên không thay DLL đang chạy. ZIP nén sẵn trong APK giữ vai trò dự phòng.
 

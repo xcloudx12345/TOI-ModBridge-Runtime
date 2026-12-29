@@ -10,14 +10,15 @@ final class LoadPlan {
     static final String FILE="load-order-v1.txt";
     static final class Row {
         final String id, name;
+        final File directory;
         final int auto;
         final boolean locked;
         boolean framework;
         Row(Row source){
-            id=source.id;name=source.name;auto=source.auto;locked=source.locked;framework=source.framework;
+            directory=source.directory;id=source.id;name=source.name;auto=source.auto;locked=source.locked;framework=source.framework;
         }
         Row(String id,String name,File dir){
-            this.id=id;this.name=name;
+            directory=dir;this.id=id;this.name=name;
             String title=name.toLowerCase(Locale.ROOT);
             File dll=new File(dir,"payload/ModCode/dll");
             boolean library=new File(dll,"MOD_ModExt.dll").isFile() || new File(dll,"MOD_Tc85Yz.dll").isFile();

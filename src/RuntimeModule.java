@@ -123,7 +123,7 @@ public final class RuntimeModule {
         }
     }
     static String status(Context ctx){
-        File f=pkg(root(ctx));if(!f.isFile())return "Bản tích hợp · v21";
+        File f=pkg(root(ctx));if(!f.isFile())return "Bản tích hợp · v27";
         try(FileInputStream in=new FileInputStream(f)){Index i=new Index(in);return "Gói v"+i.rev+" · "+i.id.substring(0,8);}
         catch(Exception e){return "Gói không hợp lệ";}
     }

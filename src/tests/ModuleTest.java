@@ -19,10 +19,10 @@ class ModuleTest {
         for(int k:new int[]{30,java.nio.ByteBuffer.wrap(b).getInt()+5,b.length-50}){b[k]^=1;bad(b);b[k]^=1;}
         assert RuntimeModule.pkg(dir).isFile();assert !new File(dir,"runtime").exists();
         File prep=RuntimeModule.preparation(c);assert prep!=null&&signed.valid(prep,true)&&!new File(prep,"BridgeRuntime.dll").exists();
-        if(revision==21)assert V11Trace.prepared(prep);
+        if(signed.id.equals(Payload.ID))assert V11Trace.prepared(prep);
         assert RuntimeModule.game(c);RuntimeModule.ready(c);
         File live=new File(dir,"runtime");assert signed.valid(live,false);
-        if(revision==21)assert V11Trace.cached(live);
+        if(signed.id.equals(Payload.ID))assert V11Trace.cached(live);
         File item=new File(live,"MobileMusiRuntime.dll");byte[] raw=Files.readAllBytes(item.toPath());raw[0]^=1;Files.write(item.toPath(),raw);
         assert RuntimeModule.game(c)&&signed.valid(live,false);RuntimeModule.ready(c);
         assert RuntimeModule.game(c);assert !RuntimeModule.game(c);assert !RuntimeModule.pkg(dir).exists();

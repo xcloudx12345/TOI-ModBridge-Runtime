@@ -1,0 +1,10 @@
+set -eo pipefail
+python3 generate.py
+r=$rt/dotnet/shared/Microsoft.NETCore.App/8.0.6
+mcs -target:library -optimize+ -nostdlib -r:$r/netstandard.dll,$r/mscorlib.dll,$r/System.Private.CoreLib.dll,$r/System.Runtime.dll,$r/System.Collections.dll,$rt/Il2CppInterop.Runtime.dll,$rt/interop/Assembly-CSharp.dll,$rt/interop/Il2Cppmscorlib.dll,$rt/MFrameworkAndroidRewrite.dll,$rt/interop/UnityEngine.CoreModule.dll,$rt/interop/UnityEngine.UI.dll,$rt/interop/UnityEngine.UIModule.dll,$rt/interop/UnityEngine.TextRenderingModule.dll,$rt/interop/Unity.TextMeshPro.dll,$rt/MobileMusiRuntime.dll Layout31.cs Rules.cs -out:Layout31.dll
+mcs -r:"$CECIL" Merge.cs
+mono Merge.exe "$rt"
+cp ../vh29/Jit.runtimeconfig.json .
+mcs Jit.cs
+for f in ../vh29/*.bin;do ln -sf "$f" .; done
+"$DOTNET8" Jit.exe "$rt" patched/BridgeRuntime.dll

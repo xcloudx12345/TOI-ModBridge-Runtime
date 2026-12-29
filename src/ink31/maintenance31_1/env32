@@ -1,0 +1,4 @@
+source ../ink31/env
+export APK=/sdcard/Download/TOI_v31_Ink.apk
+export OUTPUT=/sdcard/Download/.TOI_v31.1_Ink.partial.apk
+export FINAL=/sdcard/Download/TOI_v31.1_Ink.apk

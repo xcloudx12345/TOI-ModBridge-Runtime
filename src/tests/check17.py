@@ -40,5 +40,6 @@ if __import__("os").getenv("STORY23")=="1":
  for name in ["Preparing","Merged"]:check("ManagedStudyCompat","ConfigurationRowIsolationCompat",name,["StoryRelay22::Observe"])
  check(b,"StoryRelay22","Observe",["Story22::Observe"])
  check(u,"Story22","Poll",["Story22::Observe"])
+check('ManagedStudyCompat','PrivateModLoadDiagnostics','Loaded',['ModDetails26::Capture','::get_soleID','engine_load_result'])
 if errors:print('FAIL',len(errors),errors);sys.exit(1)
 print('PASS 22 runtime checks including shared InitNpc + 5 startup instrumentation checks + 6 overlay checks')

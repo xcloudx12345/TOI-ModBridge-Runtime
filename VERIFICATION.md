@@ -14,3 +14,18 @@
 ## Giới hạn
 
 Chưa cài APK, chạy game hoặc xác nhận hình động v17 trên Android. Mô phỏng không kiểm tra được hành vi thực tế của Dobby, tương tác giữa các mod, tải tệp Android và thời điểm game giải phóng đối tượng. Hai đường EffectCmdCtrl.SetPlayerUnit và ActionBarrierAndFloor chưa đủ bằng chứng để thay đổi. Cần log v17 khi dùng mod hiệu ứng. Bộ phân tích log chỉ báo dấu hiệu quan sát được.
+
+## Ink v27 · 27/12/2026
+
+- Trên 22 tệp ModExportData.cache lấy từ các ZIP cục bộ, không có project-v1.txt, v26 trả về 0 bản ghi. v27 đọc được 22 bản ghi có mô tả, kể cả cache 6.057.590 byte. Hai gói khác nhau cùng mã FMQkR0 vẫn cho hai mô tả riêng. Mẫu gồm cả các bản ZIP trùng nhau.
+- Chạy CacheTest.java và bộ mẫu bằng JVM với JsonReader Android và các lớp chuyển từ classes2.dex của bản dựng. Kiểm tra ưu tiên gói đã nhập, gói đang dùng, bản ghi dự phòng, file hỏng, quá lớn, thư mục con, tên trường thay thế, tiếng Việt, chữ Hán, mô tả ngắn và trống. Chưa kiểm thử thao tác trên màn hình Android.
+- 51 dòng PASS trong quá trình dựng. Kiểm tra chữ ký APK v2/v3, CRC mọi tệp, liên kết bộ đọc 3d43, chữ ký module và tính đồng nhất với runtime tích hợp. SHA-256 runtime.zip giống v26. Kiểm tra API và ký hiệu native đạt, còn 375 cảnh báo interop tự sinh như v26.
+
+
+## Ink v31 và v31.1 · 29/12/2026
+
+- APK v31 có SHA-256 f0c8e4e8f20a1604d151acac6b379d7ff769dbb8caf0dc9c8603d32a62150592. Module v31 có SHA-256 1062b61a9a8dbd80bf9b21cde3ce4e5113be47e9450101d3b7d5cdc3f7149e54. Gói runtime tích hợp giống gói module. Đã kiểm 117 assembly và 2 đầu vào game, chữ ký module, chứng thư APK v2/v3, căn chỉnh thư viện và CRC mọi tệp.
+- 540 trường hợp kích thước và mật độ màn hình đạt kiểm tra vùng chạm mặt trời hoặc mặt trăng của hai tranh. Mô phỏng 128 mục UI Editor qua hai lượt cho Unity Text và hai lượt cho TextMeshPro đạt. Trong 128 mục có 126 mục thay đổi. Tên công pháp và cấp thuần thục giữ theo dữ liệu đang chơi, chỉ nhận định dạng từ mẫu. JIT 48 phương thức đạt. Đây là mô phỏng với lớp thay thế và kiểm tra IL, chưa phải kiểm thử thiết bị.
+- APK v31.1 có SHA-256 5527691bbcf3a1b61b9406520370b410c90a21a61b4a8dcc3a393f73985906d1. So với v31, chỉ classes2.dex thay đổi. Trong 166 lớp Java sau dịch ngược, chỉ StorageState31 thay đổi. Runtime, tranh, manifest và các thư viện native giữ nguyên.
+- Kiểm thử bằng các JVM riêng với callback Android giả lập và khóa tệp thật đạt các trường hợp chỉ có dịch vụ nền, trình chọn tệp, màn hình quyền riêng tư, Unity trước khi tạo, Unity ở nền, đổi cấu hình, nhiều Activity chồng nhau, đóng mở nhiều lượt, tiến trình chết khi giữ khóa và tiến trình mở lại. Thư mục riêng không đọc được sẽ từ chối bảo trì bằng thông báo riêng. Cả Dọn rác lịch sử và Nén bộ nhớ đệm gọi kiểm tra trước khi lấy đường dẫn kho.
+- Bộ kiểm thử cache, thứ tự nạp 2.048 dòng, tìm tiếng Việt, di chuyển mod, khóa nhóm, lưu bản nháp, hoàn tác, chữ ký module, gói hỏng và phục hồi đều đạt trong lần dựng. Chưa chạy hai chức năng bảo trì với dữ liệu người dùng và chưa cài thử APK v31.1 trên thiết bị.

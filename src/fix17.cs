@@ -142,6 +142,17 @@ if(member.DeclaringType is TypeDefinition && member.DeclaringType.Module==a)cont
    var refs=p.AssemblyReferences.Select(r=>r.FullName).ToArray();
    Graft(p,a);
    if(input!=null)TraceTables(p,input);
+   // The host already checked the export root and unpacked the engine result.
+   var loaded=Method(p.GetType("GGBH.ModBridge.Portable.PrivateModLoadDiagnostics"),"Loaded");
+   var capture=Method(p.GetType("ModDetails26"),"Capture");
+   var entry=At(loaded,0x6b);var edit=loaded.Body.GetILProcessor();
+   if(entry.Previous.OpCode!=OpCodes.Stloc_3 || entry.OpCode!=OpCodes.Ldloc_2 ||
+      !loaded.Body.Variables.Skip(1).Take(3).Select(v=>v.VariableType.FullName).SequenceEqual(capture.Parameters.Select(x=>x.ParameterType.FullName)))
+      throw new Exception("Unexpected project data layout");
+   edit.InsertBefore(entry,edit.Create(OpCodes.Ldloc_1));
+   edit.InsertBefore(entry,edit.Create(OpCodes.Ldloc_2));
+   edit.InsertBefore(entry,edit.Create(OpCodes.Ldloc_3));
+   edit.InsertBefore(entry,edit.Create(OpCodes.Call,capture));
    var ordered=Method(p.GetType("GGBH.ModBridge.Portable.ModLoadOrderCompat"),"Ordered");
    var il=ordered.Body.GetILProcessor();var gate=At(ordered,0x3a6);
    var roots=At(ordered,0x3c2).Operand as FieldReference;

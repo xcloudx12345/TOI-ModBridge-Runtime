@@ -1,0 +1,10 @@
+set -e
+python3 - <<'PY'
+import json
+with open('scene.tsv','w') as f:
+ for i,e in enumerate(json.load(open('params.json'))['elements']):
+  a=e['original'];b=e['current'];name={49:'Tên mới',57:e['originalText'],71:'Khác',72:'Tầng 3'}.get(i,'-');target={49:'<b>Tên mới</b>',57:e['currentText'],71:'<color=#FFFFFF>Khác</color>',72:'<color=#FFFFFF>Tầng 3</color>'}.get(i,'-')
+  print(e['pathIdx'],*a['pos'],*a['size'],a['font'],name,*b['pos'],*b['size'],b['font'],target,sep='\t',file=f)
+PY
+mcs tests/Scene.cs Layout31.cs Rules.cs -out:scene.exe
+mono scene.exe

@@ -225,16 +225,28 @@ public final class InkPanel {
         label(status,12,muted,Typeface.DEFAULT);
         section.setText("Mod của tôi");label(section,17,text,serif);section.setCompoundDrawables(null,null,null,null);
         line(a.findViewById(0x7f0600df),0);line(tools,4);
-        tools.setOrientation(LinearLayout.HORIZONTAL);tools.setBaselineAligned(false);
+        tools.setOrientation(LinearLayout.VERTICAL);tools.setVisibility(View.GONE);
         for(int i=0;i<tools.getChildCount();i++){
             Button b=(Button)tools.getChildAt(i);button(b,jade,0,0,0,13,48);plaque(b);
-            if("modbridge-repair-gallery".equals(b.getTag()))b.setText("Sửa hiển thị thư viện");
+            if("modbridge-repair-gallery".equals(b.getTag()))b.setText("Ẩn ảnh mod khỏi Thư viện");
             if("modbridge-storage-maintenance".equals(b.getTag()))b.setText("Dung lượng & dọn dẹp");
-            b.setLayoutParams(new LayoutParams(0,FULL,1f));
+            b.setLayoutParams(new LayoutParams(FULL,AUTO));
         }
-        Button runtime=new Button(a);runtime.setText("Quản lý runtime  ›");
-        button(runtime,jade,0,0,0,14,48);plaque(runtime);line(runtime,0);
-        runtime.setOnClickListener(v->ModuleUi.show(a));body.addView(runtime,body.indexOfChild(foot));
+        LinearLayout menu=new LinearLayout(a);menu.setBaselineAligned(false);
+        body.addView(menu,body.indexOfChild(tools));line(menu,4);
+        Button runtime=new Button(a),maintenance=new Button(a);
+        for(Button b:new Button[]{runtime,maintenance}){
+            button(b,jade,0,0,0,width<355?12:14,48);plaque(b);
+            menu.addView(b,new LayoutParams(0,AUTO,1f));
+        }
+        runtime.setText("Quản lý runtime  ›");runtime.setOnClickListener(v->ModuleUi.show(a));
+        maintenance.setText("Bảo trì  ▾");
+        maintenance.setOnClickListener(v->{
+            boolean open=tools.getVisibility()!=View.VISIBLE;
+            tools.setVisibility(open?View.VISIBLE:View.GONE);
+            maintenance.setText(open?"Bảo trì  ▴":"Bảo trì  ▾");
+            if(open)tools.post(()->tools.requestRectangleOnScreen(new Rect(0,0,tools.getWidth(),tools.getHeight())));
+        });
         line(foot,5);foot.setBackground(tile(wash(),0,0));foot.setPadding(dp(5),dp(4),dp(5),dp(4));
         foot.setText("Hãy lưu tiến trình trước khi khởi động lại game.");label(foot,12,muted,Typeface.DEFAULT);
         bar.setElevation(0);bar.setBackground(null);bar.setPadding(pad,0,pad,shaft+dp(5));bar.getChildAt(0).setVisibility(View.GONE);
@@ -252,30 +264,98 @@ public final class InkPanel {
             empty.setPadding(dp(18),dp(22),dp(18),dp(22));empty.setBackground(leaf(false));return;
         }
         LinearLayout item=(LinearLayout)v;
-        if(item.getOrientation()==LinearLayout.HORIZONTAL)return;
+        // An already bound card consists of the header and one disclosure panel.
+        if(item.getChildCount()!=3)return;
         LinearLayout row=(LinearLayout)item.getChildAt(0),tail=(LinearLayout)item.getChildAt(2);
         TextView title=(TextView)row.getChildAt(1),details=(TextView)item.getChildAt(1),note=(TextView)tail.getChildAt(0);
         Switch sw=(Switch)row.getChildAt(2);Button remove=(Button)tail.getChildAt(1);View pic=row.getChildAt(0);
-        row.removeAllViews();tail.removeAllViews();item.removeAllViews();item.setOrientation(LinearLayout.HORIZONTAL);
-        item.setBaselineAligned(false);item.setGravity(Gravity.CENTER_VERTICAL);item.setBackground(leaf(false));
-        item.setPadding(0,dp(9),0,dp(9));item.setMinimumHeight(dp(79));line(item,0);
+        row.removeAllViews();tail.removeAllViews();item.removeAllViews();
+        item.setGravity(Gravity.START);item.setBackground(leaf(false));item.setPadding(0,0,0,0);line(item,0);
+        LinearLayout summary=new LinearLayout(a),extra=new LinearLayout(a);
+        summary.setBaselineAligned(false);summary.setGravity(Gravity.CENTER_VERTICAL);
+        extra.setOrientation(LinearLayout.VERTICAL);extra.setVisibility(View.GONE);
+        extra.setPadding(dp(10),dp(4),dp(10),dp(6));
+        item.addView(summary,new LayoutParams(FULL,AUTO));item.addView(extra,new LayoutParams(FULL,AUTO));
+        // Only the left part expands. The switch and remove button are independent siblings.
+        LinearLayout tap=new LinearLayout(a);tap.setBaselineAligned(false);tap.setGravity(Gravity.CENTER_VERTICAL);
+        tap.setPadding(0,dp(9),0,dp(9));tap.setMinimumHeight(dp(72));tap.setFocusable(true);
+        tap.setBackground(new RippleDrawable(ColorStateList.valueOf(0x239b814d),null,tile(-1,0,2)));
+        summary.addView(tap,new LayoutParams(0,AUTO,1f));
         int size=width<355?30:38;LayoutParams image=new LayoutParams(dp(size),dp(size));image.rightMargin=dp(8);
-        pic.setBackground(tile(paper,edge(),size));pic.setClipToOutline(true);item.addView(pic,image);
+        pic.setBackground(tile(paper,edge(),size));pic.setClipToOutline(true);pic.setClickable(false);tap.addView(pic,image);
         row.setOrientation(LinearLayout.VERTICAL);row.setPadding(0,0,dp(2),0);row.setGravity(Gravity.START);
-        item.addView(row,new LayoutParams(0,AUTO,1f));
+        tap.addView(row,new LayoutParams(0,AUTO,1f));
         label(title,15,text,serif);label(details,12,muted,Typeface.DEFAULT);
         String n=note.getText().toString();label(note,12,n.contains("Thất bại")||n.contains("Chưa hoàn tất")?red:jade,Typeface.DEFAULT);
-        for(TextView t:new TextView[]{title,details,note}){
-            t.setPadding(0,t==title?0:dp(2),0,0);row.addView(t,new LayoutParams(FULL,AUTO));
+        for(TextView t:new TextView[]{title,note}){
+            t.setPadding(0,t==title?0:dp(3),0,0);t.setMaxLines(2);t.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            row.addView(t,new LayoutParams(FULL,AUTO));
         }
+        TextView arrow=new TextView(a);label(arrow,14,jade,Typeface.DEFAULT);arrow.setText("▾");arrow.setGravity(Gravity.CENTER);
+        arrow.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);tap.addView(arrow,new LayoutParams(dp(18),AUTO));
+        LoadPlan.Row mod=item.getTag() instanceof LoadPlan.Row?(LoadPlan.Row)item.getTag():null;
+        tap.setContentDescription("Xem chi tiết "+title.getText()+". "+n);
+        tap.setOnClickListener(clicked->{
+            boolean open=extra.getVisibility()!=View.VISIBLE;
+            arrow.setText(open?"▴":"▾");tap.setContentDescription((open?"Thu gọn ":"Xem chi tiết ")+title.getText()+". "+n);
+            title.setMaxLines(open?Integer.MAX_VALUE:2);note.setMaxLines(open?Integer.MAX_VALUE:2);
+            item.setBackground(leaf(open));extra.setVisibility(open?View.VISIBLE:View.GONE);
+            if(open){
+                if(extra.getChildCount()==0 || Boolean.FALSE.equals(extra.getTag()))fillDetails(extra,mod,title.getText().toString(),details,tap);
+                item.post(()->item.requestRectangleOnScreen(new Rect(0,0,item.getWidth(),Math.min(item.getHeight(),summary.getHeight()+dp(115)))));
+            }
+        });
         // Keep the native Switch, checked state, accessibility and repository callbacks.
         sw.setShowText(false);sw.setSwitchMinWidth(0);sw.setThumbDrawable(null);sw.setTrackDrawable(null);
         sw.setPadding(0,0,0,0);sw.setBackgroundTintList(null);
         StateListDrawable seal=new StateListDrawable();seal.addState(new int[]{android.R.attr.state_checked},new Silk(6));
         seal.addState(new int[]{},new Silk(7));sw.setBackground(seal);sw.setAlpha(sw.isEnabled()?1f:.45f);
-        item.addView(sw,new LayoutParams(dp(48),dp(48)));
+        summary.addView(sw,new LayoutParams(dp(48),dp(48)));
         button(remove,red,0,0,0,13,48);remove.setText("Gỡ");remove.setPadding(0,0,0,0);
-        remove.setContentDescription("Gỡ bỏ "+title.getText());item.addView(remove,new LayoutParams(dp(48),AUTO));
+        remove.setContentDescription("Gỡ bỏ "+title.getText());summary.addView(remove,new LayoutParams(dp(48),AUTO));
+    }
+    private static final java.util.concurrent.Executor reader=java.util.concurrent.Executors.newSingleThreadExecutor();
+    void paragraph(LinearLayout parent,String value,int sp,int color,Typeface font){
+        TextView t=new TextView(a);label(t,sp,color,font);t.setText(value);t.setLineSpacing(dp(2),1f);
+        parent.addView(t);line(t,5);
+    }
+    void fillDetails(LinearLayout extra,LoadPlan.Row mod,String title,TextView details,View tap){
+        extra.removeAllViews();extra.setTag(Boolean.TRUE);
+        LinearLayout info=new LinearLayout(a);info.setOrientation(LinearLayout.VERTICAL);extra.addView(info,new LayoutParams(FULL,AUTO));
+        details.setPadding(0,dp(7),0,dp(3));extra.addView(details,new LayoutParams(FULL,AUTO));
+        Button close=new Button(a);button(close,jade,0,0,0,13,48);close.setText("Thu gọn  ▴");
+        close.setOnClickListener(v->{tap.performClick();tap.post(()->tap.requestRectangleOnScreen(new Rect(0,0,tap.getWidth(),tap.getHeight())));});
+        extra.addView(close,new LayoutParams(FULL,AUTO));
+        if(mod==null){paragraph(info,"Không xác định được thư mục mod.",13,muted,medium);return;}
+        paragraph(info,"Đang đọc thông tin…",13,muted,medium);
+        reader.execute(()->{
+            ModCache result=ModCache.read(mod.directory,a.getExternalFilesDir(null),mod.id);
+            ModDetails d=result.data;
+            V11Trace.event("mod.details id="+mod.id.substring(0,8)+" source="+result.status+" description="+(d!=null && !d.description.isEmpty()));
+            a.runOnUiThread(()->{
+                if(a.isDestroyed() || !info.isAttachedToWindow())return;
+                info.removeAllViews();
+                if(d==null){
+                    extra.setTag(Boolean.FALSE);
+                    String message;
+                    switch(result.status){
+                        case "missing":message="Không tìm thấy ModExportData.cache của mod này.";break;
+                        case "oversize":message="ModExportData.cache vượt giới hạn đọc 16 MiB.";break;
+                        case "no_project":message="Tệp xuất thiếu thông tin dự án.";break;
+                        default:message="Không đọc được thông tin trong ModExportData.cache.";
+                    }
+                    paragraph(info,message,13,muted,medium);
+                    return;
+                }
+                if(!d.name.isEmpty() && !title.equals(d.name))paragraph(info,d.name,15,text,serif);
+                if(!d.author.isEmpty())paragraph(info,"Tác giả  ·  "+d.author,13,jade,medium);
+                String fields=d.version.isEmpty()?"":"Phiên bản  "+d.version;
+                if(!d.code.isEmpty())fields+=(fields.isEmpty()?"":"    ·    ")+"Mã  "+d.code;
+                if(!fields.isEmpty())paragraph(info,fields,12,muted,Typeface.DEFAULT);
+                if(d.description.isEmpty())paragraph(info,"Phần mô tả trong mod để trống.",13,muted,medium);
+                else paragraph(info,d.description,14,text,medium);
+            });
+        });
     }
     public static void pending(Activity a){
         TextView status=a.findViewById(0x7f0600e0);

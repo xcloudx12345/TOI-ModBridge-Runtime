@@ -1,0 +1,15 @@
+set -eo pipefail
+cmp params.json '/sdcard/Download/Horus/ui-editor-params (3).json'
+bash compile
+python3 runtime.py
+python3 - <<'PY'
+import zipfile,json,hashlib
+x=zipfile.ZipFile('patched/runtime.zip');y=zipfile.ZipFile('../cr181233/stage/patched/runtime.zip');assert x.namelist()==y.namelist() and {n for n in x.namelist() if x.read(n)!=y.read(n)}=={'BridgeRuntime.dll'}
+for k,(l,h) in json.load(open('build.json'))['files'].items():
+ b=x.read(k);assert len(b)==l and hashlib.sha256(b).hexdigest()==h,k
+print('PASS v30 runtime delta and manifest')
+PY
+python3 module.py patched/runtime.zip TOI_v31.toirt 31
+bash dex.sh
+bash module-test.sh
+mono DrawPath.exe

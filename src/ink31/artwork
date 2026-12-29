@@ -1,0 +1,12 @@
+set -e
+javac -encoding UTF-8 Hac.java Prints.java Pond.java
+java -cp . Prints
+java -cp . Hac
+source ../pillow213
+python3 art31.py
+python3 - <<'PY'
+from PIL import Image
+im=Image.new('RGB',(940,270))
+for j in [0,1]:im.paste(Image.open('scroll/crane%d.png'%j).crop((970,0,1440,270)),(j*470,0))
+im.save('branch.png');
+PY

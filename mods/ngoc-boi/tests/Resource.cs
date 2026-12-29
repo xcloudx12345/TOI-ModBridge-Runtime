@@ -1,0 +1,2 @@
+using System;using System.IO;using System.Reflection;using System.Linq;
+class Check{static void Main(string[] args){var a=Assembly.LoadFile(Path.GetFullPath(args[0]));using(var s=a.GetManifestResourceStream("jade.dex")){var b=new byte[s.Length];if(s.Read(b,0,b.Length)!=b.Length||!File.ReadAllBytes(args[1]).SequenceEqual(b))throw new Exception();Console.WriteLine("Embedded DEX verified: "+b.Length);}}}

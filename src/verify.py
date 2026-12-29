@@ -1,6 +1,8 @@
 import os,zipfile as Z,io,pathlib,hashlib,struct,collections,json,re,zlib
 from native24 import LIB,adapt
-P=pathlib.Path;sha=lambda b:hashlib.sha256(b).hexdigest();z=Z.ZipFile('v21.apk');orig=Z.ZipFile(os.environ['APK']);print(len(z.infolist()),'items',flush=True);assert len(z.filelist)==len(set(z.namelist()));assert set(orig.namelist())-set(z.namelist())==set();assert set(z.namelist())-set(orig.namelist())=={'assets/modbridge/ui/river.jpg','assets/modbridge/ui/moon.jpg','assets/modbridge/ui/rod.png','assets/modbridge/ui/stroke.png'};changed={n for n in orig.namelist() if z.getinfo(n).CRC!=orig.getinfo(n).CRC};assert changed=={'assets/modbridge/runtime.zip','classes2.dex','assets/modbridge/ui/dawn.png','assets/modbridge/ui/night.png',LIB};print('Updated',changed,flush=True)
+rev=int(os.environ['REV'])
+apk=f'TOI_v{rev}_Ink.apk'
+P=pathlib.Path;sha=lambda b:hashlib.sha256(b).hexdigest();z=Z.ZipFile(apk);orig=Z.ZipFile(os.environ['APK']);print(len(z.infolist()),'items',flush=True);assert len(z.filelist)==len(set(z.namelist()));assert set(orig.namelist())-set(z.namelist())==set();assert set(z.namelist())-set(orig.namelist())=={'assets/modbridge/ui/river.jpg','assets/modbridge/ui/moon.jpg','assets/modbridge/ui/rod.png','assets/modbridge/ui/stroke.png'};changed={n for n in orig.namelist() if z.getinfo(n).CRC!=orig.getinfo(n).CRC};assert changed=={'assets/modbridge/runtime.zip','classes2.dex','assets/modbridge/ui/dawn.png','assets/modbridge/ui/night.png',LIB};print('Updated',changed,flush=True)
 assert z.read(LIB)==adapt(orig.read(LIB))
 for i in z.filelist:
  if i.compress_type==0 and (i.filename.endswith('.so') or i.filename in ('resources.arsc','assets/modbridge/runtime.zip')):
@@ -27,14 +29,14 @@ assert json.load(open('base.json'))['runtime'] not in alltext
 assert 'Verified using v3 scheme (APK Signature Scheme v3): true' in P('signature.txt').read_text()
 assert 'Verified using v2 scheme (APK Signature Scheme v2): true' in P('signature.txt').read_text()
 assert 'assets/assetpack/game_portraitdynamic_woman_body_101.ab' in z.namelist()
-module=P('TOI_v21.toirt').read_bytes();n=int.from_bytes(module[:4],'big');assert module[4+n+384:]==z.read('assets/modbridge/runtime.zip')
+module=P(f'TOI_v{rev}.toirt').read_bytes();n=int.from_bytes(module[:4],'big');assert module[4+n+384:]==z.read('assets/modbridge/runtime.zip')
 import subprocess,tempfile
 with tempfile.NamedTemporaryFile() as tmp:
  tmp.write(module[4+n:4+n+384]);tmp.flush();subprocess.run(['openssl','dgst','-sha256','-verify','module.pub','-signature',tmp.name],input=module[4:n+4],check=True)
 assert subprocess.check_output(['openssl','pkey','-pubin','-in','module.pub','-outform','DER']).hex().encode() in dex
 print('PASS module signature, pinned public key, identical fallback, game and manager call sites',flush=True)
 assert z.testzip() is None;print('PASS all APK CRCs',flush=True)
-with open('v21.apk','rb') as f:print(hashlib.file_digest(f,'sha256').hexdigest(),flush=True)
+with open(apk,'rb') as f:print(hashlib.file_digest(f,'sha256').hexdigest(),flush=True)
 
 assert files['ModManagerActivity.smali'].count('OrderUi;->attach(')==1
 assert 'OrderUi;->header(' in files['InkPanel.smali'] and 'OrderUi;->arrange(' in files['InkPanel.smali']
@@ -49,3 +51,9 @@ for name in ('dawn.png','night.png','river.jpg','moon.jpg','rod.png','stroke.png
  assert 'modbridge/ui/'+name in files['InkPanel.smali']
 assert 'InkPanel;->scrollPaper()' in files['OrderUi.smali'] and 'InkPanel;->scrollPaper()' in files['ModuleUi.smali']
 print('PASS 6 silk assets and main, load-order and runtime panels')
+assert 'ModCache;->read(' in files['InkPanel.smali'] and 'mod.details id=' in files['InkPanel.smali']
+assert 'PanelReader43;->deobfuscate([B)[B' in files['ModCache.smali']
+assert 'projectData' in files['ModCache.smali'] and 'ModExportData.cache' in files['ModCache.smali']
+assert '.method public deobfuscate([B)[B' in files['PanelReader43.smali']
+assert 'Missing Stage3d43 reader' not in alltext and 'PanelOverlay;' not in alltext
+print('PASS Ink detail view linked to Stage3d43 cache reader and project fields')

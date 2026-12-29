@@ -125,7 +125,8 @@ public final class V11Trace {
             for(int i=0;i<(prep?Payload.PREP:Payload.FILES.length);i++){
                 String[] v=Payload.FILES[i]; File f=new File(dir,v[0]);
                 if(!f.isFile()||f.length()!=Long.parseLong(v[1])){event("WARN CACHE_SIZE "+v[0]);return false;}
-                if((fresh||f.length()<=1048576) && !v[2].equals(digest(f))){event("WARN CACHE_HASH "+v[0]);return false;}
+                // Embedded localization can push BridgeRuntime above the small-file threshold.
+                if((fresh||f.length()<=1048576||"BridgeRuntime.dll".equals(v[0])) && !v[2].equals(digest(f))){event("WARN CACHE_HASH "+v[0]);return false;}
             }
             return true;
         }catch(Exception e){report("CACHE_IO",e);return false;}

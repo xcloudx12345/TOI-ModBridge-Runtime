@@ -1,0 +1,10 @@
+{
+  "projectData": {
+    "soleID":"NgocB1", "createTicks":639340128000000000,
+    "name":"Ngọc Bội · Quản lý nút nổi", "author":"Ink", "ver":"1.4.1",
+    "desc":"Song ngư hồ sen · Ngọc Sương và Dạ Bích. Giữ vòng ngọc để chọn Theo Ink (mặc định), Theo giờ (sáng từ 06:00 đến trước 18:00), Sáng hoặc Tối. Mỗi cánh hé thêm một phần tranh, đủ 15 nút sẽ mở trọn bức thủy mặc. Chạm vòng ngọc để xòe quạt mở nhanh. Kéo để đổi vị trí, giữ để quản lý. Sau 2,4 giây nghỉ, vòng ngọc nép vào mép màn hình và mờ dần còn 40%. Chạm để sáng lại ngay.\n\nChọn Giữ nguyên, Gom hoặc Ẩn cho từng nút. Chạm tên để đổi tên và ấn hiệu. Dùng ↑ ↓ để xếp thứ tự. Quạt có 5 nút lớp trong và 10 nút lớp ngoài. Chạm số trang để chuyển khi có trên 15 nút. Giữ PC Keys để ẩn hoặc hiện bàn phím. TTS hiện theo ngữ cảnh đọc.\n\nTự nhận nút Tủ đồ của Wardrobe 3.25 tại menu chính. Hỗ trợ CMP Ink v29, TTS 2.2.14 Ink HachimiMT-60, PC Keys 1.1.1 và UI Editor 1.7.3. Bấm Thêm để tìm nút. Viền xanh là nút có thể thêm, viền vàng là nút đã có. Hãy Thử trước khi gom. Nếu cần, chọn Trả nút gốc hoặc tắt Ngọc Bội và khởi động lại game.",
+    "autoSave":true, "isCreateNPC":false, "exportVer":14, "accountID":0, "publishedFileID":0,
+    "visibleState":0, "openCode":0, "curUpdateDesc":"Ink v29 · Gốc quạt trong suốt, nan chính và nan phụ theo số cánh trên từng trang", "tags":["Function"],"addPreviewPaths":[],"excelEncrypt":true
+  },
+  "items":{}, "modNamespace":"MOD_NgocB1"
+}
