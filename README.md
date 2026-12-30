@@ -27,11 +27,22 @@ Bản này dành cho game 1.1.549 ARM64, Unity 2022.3.62f2c1. Repo lưu mã ngu�
 
 ## Phác thảo giao diện
 
+<a href="docs/concept-art/README.md">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/concept-art/hac-may-banner-night.webp">
+    <img src="docs/concept-art/hac-may-banner-day.webp" width="100%" alt="Hạc Mây với hạc trắng dưới cành mai">
+  </picture>
+</a>
+
+**Hạc Mây** · [Trục ngày](docs/concept-art/hac-may-day.webp) · [Trục đêm](docs/concept-art/hac-may-night.webp) · [Chi tiết cành mai](docs/concept-art/canh-mai.webp) · [So sánh với Sơn Hà](docs/concept-art/ink-31.webp)
+
+Trong Ink v32, vào **Bảo trì → Đổi tranh** để chọn Sơn Hà hoặc Hạc Mây. Chạm mặt trời hoặc mặt trăng để chuyển giữa sáng và tối.
+
 | Ink 21.3 · Quyển trục | Ngọc Bội · Song ngư hồ sen |
 | :---: | :---: |
 | [![Hai chế độ sáng tối và thứ tự nạp](docs/concept-art/ink-21-3.webp)](docs/concept-art/ink-21-3.webp) | [![Cá và sen trên mặt quạt Ngọc Bội](docs/concept-art/song-ngu.webp)](docs/concept-art/song-ngu.webp) |
 
-[Xem đủ 15 bản phác thảo](docs/concept-art/README.md) từ Ink v11 đến quạt Ngọc Bội 1.4.1. Giao diện thực tế của v32 có thể khác các mẫu này.
+[Xem đủ 19 bản phác thảo](docs/concept-art/README.md) từ Ink v11 đến quạt Ngọc Bội 1.4.1. Giao diện thực tế của v32 có thể khác các mẫu này.
 
 ## Bản cập nhật v31.1
 

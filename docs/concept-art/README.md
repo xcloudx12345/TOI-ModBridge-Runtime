@@ -2,7 +2,26 @@
 
 [Trang dự án](../../README.md) · [Ngọc Bội](../../mods/ngoc-boi/README.md) · [Tải runtime](https://github.com/xcloudx12345/TOI-ModBridge-Runtime/releases)
 
-15 bản phác thảo ghi lại những thay đổi từ bảng quản lý mod đến quyển trục và quạt Ngọc Bội. Tên mod, nút bấm và bố cục trong tranh minh họa cho từng giai đoạn thiết kế. Chạm vào ảnh để xem lớn.
+19 bản phác thảo ghi lại những thay đổi từ bảng quản lý mod đến quyển trục và quạt Ngọc Bội. Tên mod, nút bấm và bố cục trong tranh minh họa cho từng giai đoạn thiết kế. Chạm vào ảnh để xem lớn.
+
+## Ink v31 · Sơn Hà và Hạc Mây
+
+Sơn Hà đặt lầu các trên sườn núi. Trong Hạc Mây, đàn hạc bay qua mặt nước, ngay dưới cành mai ở góc phải quyển trục. Chạm vào từng tranh để xem rõ các nét vẽ.
+
+| Hạc Mây · Ngày | Hạc Mây · Đêm |
+| :---: | :---: |
+| [![Trục Hạc Mây ban ngày với mặt trời son](hac-may-day.webp)](hac-may-day.webp) | [![Trục Hạc Mây ban đêm dưới ánh trăng](hac-may-night.webp)](hac-may-night.webp) |
+
+### Cành mai dưới hai ánh sáng
+
+[![Cành mai ở góc phải trên nền trời sáng và tối](canh-mai.webp)](canh-mai.webp)
+
+<details>
+<summary>So sánh bốn tranh đầu trục và các chi tiết phóng lớn</summary>
+
+[![Sơn Hà và Hạc Mây ở hai chế độ sáng tối trong Ink v31](ink-31.webp)](ink-31.webp)
+
+</details>
 
 ## Ink · Nhật nguyệt trên quyển trục
 
