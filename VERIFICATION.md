@@ -29,3 +29,10 @@ Chưa cài APK, chạy game hoặc xác nhận hình động v17 trên Android. 
 - APK v31.1 có SHA-256 5527691bbcf3a1b61b9406520370b410c90a21a61b4a8dcc3a393f73985906d1. So với v31, chỉ classes2.dex thay đổi. Trong 166 lớp Java sau dịch ngược, chỉ StorageState31 thay đổi. Runtime, tranh, manifest và các thư viện native giữ nguyên.
 - Kiểm thử bằng các JVM riêng với callback Android giả lập và khóa tệp thật đạt các trường hợp chỉ có dịch vụ nền, trình chọn tệp, màn hình quyền riêng tư, Unity trước khi tạo, Unity ở nền, đổi cấu hình, nhiều Activity chồng nhau, đóng mở nhiều lượt, tiến trình chết khi giữ khóa và tiến trình mở lại. Thư mục riêng không đọc được sẽ từ chối bảo trì bằng thông báo riêng. Cả Dọn rác lịch sử và Nén bộ nhớ đệm gọi kiểm tra trước khi lấy đường dẫn kho.
 - Bộ kiểm thử cache, thứ tự nạp 2.048 dòng, tìm tiếng Việt, di chuyển mod, khóa nhóm, lưu bản nháp, hoàn tác, chữ ký module, gói hỏng và phục hồi đều đạt trong lần dựng. Chưa chạy hai chức năng bảo trì với dữ liệu người dùng và chưa cài thử APK v31.1 trên thiết bị.
+
+## Ink v32 và runtime v32
+
+- Trên ZIP mẫu 3860301301, v31 chuyển được 462/467 bundle. Năm ảnh BC7 gặp lỗi gồm ice, rose, lotus, surgeA và surgeB. Với v32, BundlePreparation và BridgeRuntime mỗi bên chuyển được 467/467 bundle. Đầu ra của 462 bundle cũ giữ nguyên. Dữ liệu RGBA của 51.773.440 điểm ảnh BC7 khớp từng byte với Pillow. Kiểm thử thêm 19.235 khối tổng hợp với tám chế độ BC7.
+- So với runtime v31, chỉ BundlePreparation.dll và BridgeRuntime.dll thay đổi. Bộ nạp xác minh chữ ký, từ chối gói bị sửa hoặc cắt ngắn và phục hồi sau khi khởi động bị gián đoạn. SHA-256 runtime.zip tích hợp và trong module cùng là 010a712265c3bf794f5ea4025972ff232cbc6157393c914310a9f81d41847d7c.
+- Kiểm thử đạt 10.000 lượt mở và thu thẻ, 750 bố cục ảnh, danh sách 2.048 mục và 540 bố cục nút sáng tối. Đọc được mô tả ở 23/23 mẫu. Đã kiểm tra CRC của 54.656 mục APK và xác minh chữ ký v2, v3. Xem [mã kiểm tra APK](src/ink32/TOI_v32_Ink.apk.sha256) và [mã kiểm tra module](src/bc7/TOI_v32.toirt.sha256).
+- Các kiểm tra diễn ra ngoại tuyến. Chưa cài APK v32, thử giao diện trên Android hoặc chạy mod trong game.

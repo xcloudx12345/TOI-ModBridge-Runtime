@@ -1,0 +1,12 @@
+set -euo pipefail
+source ./env
+test ! -e "$OUTPUT"; test ! -e "$FINAL"
+python3 prepare32.py
+bash dex.sh
+javac -cp jclasses -d testclasses tests/DisclosureTest.java
+java -ea -cp testclasses:jclasses com.guigugame.modbridge.DisclosureTest
+bash module-test.sh
+bash tests/lifecycle.sh >sessions.log 2>&1; grep PASS sessions.log
+python3 pack.py
+bash sign.sh
+python3 -u verify.py

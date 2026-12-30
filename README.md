@@ -1,6 +1,17 @@
-# Quỷ Cốc Bát Hoang quốc tế · Ink v31.1 và module v31
+# Quỷ Cốc Bát Hoang quốc tế · Ink v32 và module v32
 
 Bản này dành cho game 1.1.549 ARM64, Unity 2022.3.62f2c1. Repo lưu mã nguồn phần sửa runtime, bộ nạp module, panel Ink, công cụ dựng và kiểm thử. Cần APK v16 Ink Dynamic hoặc runtime gốc trích từ v16 để dựng. APK game, thư viện bên thứ ba, mod và dữ liệu người chơi nằm ngoài Git. Thư mục history lưu một số bản sửa cũ để tra cứu.
+
+## Bản cập nhật v32
+
+[Runtime v32](src/bc7/README.md) giải mã ảnh BC7 (TextureFormat 25) khi chuẩn bị tài nguyên và khi nạp trong game. Nếu gặp lỗi ở ảnh `ice` của mod Kỹ Năng Dị Hỏa Lục Thức, cập nhật runtime rồi nhập lại ZIP gốc.
+
+[Ink v32](src/ink32/README.md) mở rộng ảnh giới thiệu theo đúng tỷ lệ. Khi mở thẻ khác, thẻ cũ tự thu lại. Thay đổi giao diện cần APK v32.
+
+- APK `TOI_v32_Ink.apk` đã tích hợp runtime v32. Nếu đang dùng gói rời cũ, chọn **Dùng bản tích hợp**.
+- Để giữ APK v31.1, tải `TOI_v32.toirt` từ [GitHub Releases](https://github.com/xcloudx12345/TOI-ModBridge-Runtime/releases) và vào **Mod Manager → Quản lý runtime → Chọn gói**.
+
+Đóng hẳn game và Mod Manager rồi mở lại, kiểm tra phiên bản v32 trước khi nhập mod. Xem [kết quả kiểm thử ngoại tuyến](VERIFICATION.md) và [SHA-256 của gói](src/bc7/TOI_v32.toirt.sha256).
 
 ## Bản cập nhật v31.1
 
@@ -12,7 +23,7 @@ Cài đè TOI_v31.1_Ink.apk lên v31. Người dùng đang chọn runtime rời 
 
 Các hướng dẫn v27 dưới đây được giữ lại để dựng nền. Script build.sh ở gốc vẫn là quy trình v27. Với v30, v31 và v31.1, dùng hướng dẫn trong từng thư mục phiên bản.
 
-## Sử dụng
+## Sử dụng bản nền v27
 
 1. Lưu tiến trình, đóng game và cài đè TOI_v27_Ink.apk. Bản sửa thông tin mod nằm trong giao diện APK. Bạn có thể giữ gói runtime đang chọn. Gói TOI_v27.toirt có cùng nội dung runtime với v26 và không cập nhật giao diện trên APK cũ.
 2. Khi có bản cập nhật, vào Mod Manager → Quản lý runtime → Chọn gói và chọn tệp .toirt. Chờ thông báo xác nhận, đóng hẳn game và Mod Manager rồi mở lại. Dùng mục này riêng với chức năng nhập mod ZIP.
