@@ -1,5 +1,9 @@
 # Ngọc Bội 1.4.1 cho Ink v29
 
+[![Phác thảo Ngọc Bội 1.4.0 với hai màu Ngọc Sương và Dạ Bích](../../docs/concept-art/ngoc-boi-140.webp)](../../docs/concept-art/README.md)
+
+[Xem các góc mở của quạt v1.4.1](../../docs/concept-art/ngoc-boi-141.webp) · [Thư viện tranh](../../docs/concept-art/README.md)
+
 Gốc quạt để trong suốt. Nan chính viền các cánh lớp trong. Mỗi nút ở lớp ngoài thêm một nan mảnh. Chạm vào khoảng trống để đóng quạt. Hai nút quản lý và chuyển trang có vùng chạm riêng.
 
 **Song ngư hồ sen** dùng một bức tranh chung cho cả hai lớp. Mỗi nút hé thêm một cánh. Đủ 15 nút thì đôi cá, gợn nước và hoa sen hiện trọn trên mặt quạt. Khi đổi mép, hình được lật theo quạt và chữ vẫn đọc xuôi. Tranh do tools/Pond.java vẽ lúc dựng mod và được nhúng vào DEX, không cần tải ảnh khi chơi.

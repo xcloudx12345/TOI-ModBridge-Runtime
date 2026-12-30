@@ -1,5 +1,17 @@
 # Quỷ Cốc Bát Hoang quốc tế · Ink v32 và module v32
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/concept-art/banner-night.webp">
+  <img src="docs/concept-art/banner-day.webp" width="100%" alt="Tranh đầu trục Ink 21.3 với núi xa, đàn hạc và lầu các">
+</picture>
+
+<p align="center">
+  <a href="https://github.com/xcloudx12345/TOI-ModBridge-Runtime/releases/tag/v32"><b>Tải runtime v32</b></a> ·
+  <a href="docs/concept-art/README.md">Thư viện tranh</a> ·
+  <a href="mods/ngoc-boi/README.md">Ngọc Bội</a> ·
+  <a href="VERIFICATION.md">Kiểm thử</a>
+</p>
+
 Bản này dành cho game 1.1.549 ARM64, Unity 2022.3.62f2c1. Repo lưu mã nguồn phần sửa runtime, bộ nạp module, panel Ink, công cụ dựng và kiểm thử. Cần APK v16 Ink Dynamic hoặc runtime gốc trích từ v16 để dựng. APK game, thư viện bên thứ ba, mod và dữ liệu người chơi nằm ngoài Git. Thư mục history lưu một số bản sửa cũ để tra cứu.
 
 ## Bản cập nhật v32
@@ -12,6 +24,14 @@ Bản này dành cho game 1.1.549 ARM64, Unity 2022.3.62f2c1. Repo lưu mã ngu�
 - Để giữ APK v31.1, tải `TOI_v32.toirt` từ [GitHub Releases](https://github.com/xcloudx12345/TOI-ModBridge-Runtime/releases) và vào **Mod Manager → Quản lý runtime → Chọn gói**.
 
 Đóng hẳn game và Mod Manager rồi mở lại, kiểm tra phiên bản v32 trước khi nhập mod. Xem [kết quả kiểm thử ngoại tuyến](VERIFICATION.md) và [SHA-256 của gói](src/bc7/TOI_v32.toirt.sha256).
+
+## Phác thảo giao diện
+
+| Ink 21.3 · Quyển trục | Ngọc Bội · Song ngư hồ sen |
+| :---: | :---: |
+| [![Hai chế độ sáng tối và thứ tự nạp](docs/concept-art/ink-21-3.webp)](docs/concept-art/ink-21-3.webp) | [![Cá và sen trên mặt quạt Ngọc Bội](docs/concept-art/song-ngu.webp)](docs/concept-art/song-ngu.webp) |
+
+[Xem đủ 15 bản phác thảo](docs/concept-art/README.md) từ Ink v11 đến quạt Ngọc Bội 1.4.1. Giao diện thực tế của v32 có thể khác các mẫu này.
 
 ## Bản cập nhật v31.1
 
